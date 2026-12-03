@@ -1,63 +1,50 @@
 @model DashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Welcome";
 }
 
 <div class="p-4 mb-4 bg-light rounded-3 border">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
             <h1 class="h3 text-danger fw-bold mb-1">BloodBank Connect</h1>
-            <p class="text-muted mb-0">Matching hospital blood requests with available inventory and eligible nearby donors.</p>
-            @if (!string.IsNullOrWhiteSpace(Model.LastPreferredCity))
-            {
-                <small class="text-secondary">Recent city filter (Session/Cookie): <strong>@Model.LastPreferredCity</strong></small>
-            }
+            <p class="text-muted mb-0">Choose your portal or sign in to access Admin, Hospital, or Donor workflows.</p>
         </div>
         <div class="d-flex gap-2">
-            <a asp-controller="Donors" asp-action="Register" class="btn btn-danger">Register Donor</a>
-            <a asp-controller="Requests" asp-action="Create" class="btn btn-outline-danger">New Blood Request</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-danger">Sign In</a>
+            <a asp-controller="Donors" asp-action="Register" class="btn btn-outline-danger">Register as Donor</a>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
+    <div class="col-md-4">
+        <div class="card h-100 border-dark shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">Admin Portal</div>
             <div class="card-body">
-                <div class="text-muted small">Registered Donors</div>
-                <div class="display-6 fw-bold">@Model.TotalDonors</div>
+                <p class="small text-muted">Manage blood stock units, run expiry checks, fulfill hospital requests (FEFO), and organize donation camps.</p>
+                <a asp-controller="Home" asp-action="AdminDashboard" class="btn btn-sm btn-dark">Open Admin Portal</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
+    <div class="col-md-4">
+        <div class="card h-100 border-primary shadow-sm">
+            <div class="card-header bg-primary text-white fw-bold">Hospital Portal</div>
             <div class="card-body">
-                <div class="text-muted small">Currently Eligible</div>
-                <div class="display-6 fw-bold text-success">@Model.EligibleDonors</div>
+                <p class="small text-muted">Place normal or urgent blood requests, monitor fulfilment progress, and find matching eligible city donors.</p>
+                <a asp-controller="Home" asp-action="HospitalDashboard" class="btn btn-sm btn-primary">Open Hospital Portal</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
+    <div class="col-md-4">
+        <div class="card h-100 border-success shadow-sm">
+            <div class="card-header bg-success text-white fw-bold">Donor Portal</div>
             <div class="card-body">
-                <div class="text-muted small">Open Requests</div>
-                <div class="display-6 fw-bold text-warning">@Model.PendingRequests</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Upcoming Camps</div>
-                <div class="display-6 fw-bold text-primary">@Model.UpcomingCamps</div>
+                <p class="small text-muted">Check your 90-day donation eligibility, browse upcoming camps, and register with one click.</p>
+                <a asp-controller="Home" asp-action="DonorDashboard" class="btn btn-sm btn-success">Open Donor Portal</a>
             </div>
         </div>
     </div>
 </div>
 
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="h5 mb-0">Stock Summary by Blood Group</h2>
-    <a asp-controller="Inventory" asp-action="ExportStockCsv" class="btn btn-sm btn-outline-secondary">Export Stock CSV</a>
-</div>
-
+<h2 class="h5 mb-2">Live Blood Stock Summary</h2>
 <partial name="_StockSummaryPartial" model="Model.StockSummaries" />

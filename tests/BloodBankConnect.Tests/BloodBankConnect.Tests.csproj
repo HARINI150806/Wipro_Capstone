@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\src\BloodBankConnect.DonorService.Api\BloodBankConnect.DonorService.Api.csproj" />
     <ProjectReference Include="..\..\src\BloodBankConnect.InventoryService.Api\BloodBankConnect.InventoryService.Api.csproj" />
     <ProjectReference Include="..\..\src\BloodBankConnect.RequestService.Api\BloodBankConnect.RequestService.Api.csproj" />
+    <ProjectReference Include="..\..\src\BloodBankConnect.McpServer\BloodBankConnect.McpServer.csproj" />
   </ItemGroup>
 
 </Project>

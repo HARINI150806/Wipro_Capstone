@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloodBankConnect.Gateway", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloodBankConnect.Functions", "src\BloodBankConnect.Functions\BloodBankConnect.Functions.csproj", "{70C0608F-DE24-44BD-93BC-7EDEECE034C6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloodBankConnect.McpServer", "src\BloodBankConnect.McpServer\BloodBankConnect.McpServer.csproj", "{1D020173-0ADE-4F46-89F4-B5E78A83C811}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -64,6 +66,10 @@ Global
 		{70C0608F-DE24-44BD-93BC-7EDEECE034C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{70C0608F-DE24-44BD-93BC-7EDEECE034C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{70C0608F-DE24-44BD-93BC-7EDEECE034C6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1D020173-0ADE-4F46-89F4-B5E78A83C811}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D020173-0ADE-4F46-89F4-B5E78A83C811}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D020173-0ADE-4F46-89F4-B5E78A83C811}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D020173-0ADE-4F46-89F4-B5E78A83C811}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{3A8B1696-16FE-4FE2-AE6C-D242B361F854} = {5672E28E-D12D-422C-957A-C4BBE7EBACA3}
@@ -74,5 +80,6 @@ Global
 		{8F7A9C63-5C53-4864-8DDB-32B738ADA7BD} = {5672E28E-D12D-422C-957A-C4BBE7EBACA3}
 		{77955CE8-EF2E-49CF-AE8E-3BFDF20C8749} = {5672E28E-D12D-422C-957A-C4BBE7EBACA3}
 		{70C0608F-DE24-44BD-93BC-7EDEECE034C6} = {5672E28E-D12D-422C-957A-C4BBE7EBACA3}
+		{1D020173-0ADE-4F46-89F4-B5E78A83C811} = {5672E28E-D12D-422C-957A-C4BBE7EBACA3}
 	EndGlobalSection
 EndGlobal

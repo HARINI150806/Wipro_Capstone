@@ -1,47 +1,93 @@
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isAdmin = isAuth && User.IsInRole("Admin");
+    var isHospital = isAuth && User.IsInRole("Hospital");
+    var isDonor = isAuth && User.IsInRole("Donor");
+
+    var navThemeClass = isAdmin ? "navbar-dark bg-dark"
+        : isHospital ? "navbar-dark bg-primary"
+        : isDonor ? "navbar-dark bg-success"
+        : "navbar-dark bg-danger";
+
+    var portalLabel = isAdmin ? "Admin Portal"
+        : isHospital ? "Hospital Portal"
+        : isDonor ? "Donor Portal"
+        : "BloodBank Connect";
+
+    var homeAction = isAdmin ? "AdminDashboard"
+        : isHospital ? "HospitalDashboard"
+        : isDonor ? "DonorDashboard"
+        : "Index";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - BloodBank Connect</title>
+    <title>@ViewData["Title"] - @portalLabel</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/BloodBankConnect.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-danger shadow-sm mb-4">
+        <nav class="navbar navbar-expand-lg @navThemeClass shadow-sm mb-4">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">BloodBank Connect</a>
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="@homeAction">
+                    BloodBank Connect
+                    @if (isAuth)
+                    {
+                        <span class="badge bg-light text-dark ms-1">@portalLabel</span>
+                    }
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Donors" asp-action="Index">Donors</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Inventory" asp-action="Index">Blood Stock</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Requests" asp-action="Index">Requests</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Camps" asp-action="Index">Donation Camps</a>
-                        </li>
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link fw-semibold" asp-controller="Home" asp-action="AdminDashboard">Admin Home</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Donors" asp-action="Index">Donors Registry</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Inventory" asp-action="Index">Blood Stock &amp; CSV</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Requests" asp-action="Index">All Requests (FEFO)</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Camps" asp-action="Index">Donation Camps</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Agent" asp-action="Index">AI Assistant</a></li>
+                        }
+                        else if (isHospital)
+                        {
+                            <li class="nav-item"><a class="nav-link fw-semibold" asp-controller="Home" asp-action="HospitalDashboard">Hospital Home</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Requests" asp-action="Create">New Blood Request</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Requests" asp-action="Index">My Requests</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Inventory" asp-action="Index">Available Stock</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Donors" asp-action="Index">Eligible Donors</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Agent" asp-action="Index">AI Donor Finder</a></li>
+                        }
+                        else if (isDonor)
+                        {
+                            <li class="nav-item"><a class="nav-link fw-semibold" asp-controller="Home" asp-action="DonorDashboard">Donor Home</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Camps" asp-action="Index">Donation Camps</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Inventory" asp-action="Index">Blood Stock</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Donors" asp-action="Register">Donor Registration</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Agent" asp-action="Index">Policy Assistant</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Donors" asp-action="Register">Become a Donor</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Inventory" asp-action="Index">Blood Stock</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Camps" asp-action="Index">Donation Camps</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Agent" asp-action="Index">AI Assistant</a></li>
+                        }
                     </ul>
                     <ul class="navbar-nav ms-auto align-items-center">
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (isAuth)
                         {
                             <li class="nav-item me-3">
-                                <span class="badge bg-light text-danger">
-                                    @(Context.Session.GetString("DisplayName") ?? User.Identity.Name)
-                                    (@(Context.Session.GetString("UserRole") ?? "User"))
+                                <span class="badge bg-light text-dark">
+                                    @(Context.Session.GetString("DisplayName") ?? User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity!.Name)
+                                    (@(Context.Session.GetString("UserRole") ?? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "User"))
                                 </span>
                             </li>
                             <li class="nav-item">
@@ -84,7 +130,7 @@
 
     <footer class="border-top footer text-muted py-3 mt-4">
         <div class="container d-flex justify-content-between">
-            <span>&copy; 2026 BloodBank Connect &ndash; Donor &amp; Request Matching</span>
+            <span>&copy; 2026 BloodBank Connect &ndash; @portalLabel</span>
             <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>

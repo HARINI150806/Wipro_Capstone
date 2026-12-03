@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using BloodBankConnect.Web.Models.Enums;
 using BloodBankConnect.Web.Services.Interfaces;
 using BloodBankConnect.Web.ViewModels;
 using Microsoft.AspNetCore.Authentication;
@@ -77,7 +78,13 @@ public class AccountController : Controller
             return Redirect(model.ReturnUrl);
         }
 
-        return RedirectToAction("Index", "Home");
+        return user.Role switch
+        {
+            UserRole.Admin => RedirectToAction("AdminDashboard", "Home"),
+            UserRole.Hospital => RedirectToAction("HospitalDashboard", "Home"),
+            UserRole.Donor => RedirectToAction("DonorDashboard", "Home"),
+            _ => RedirectToAction("Index", "Home")
+        };
     }
 
     [HttpPost]
