@@ -96,5 +96,53 @@
     </div>
 </div>
 
+<h2 class="h5 mb-2">Quick AJAX Donor &amp; Stock Lookup</h2>
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Blood Group</label>
+                <select id="hospGroupId" class="form-select">
+                    @foreach (var s in Model.StockSummaries)
+                    {
+                        <option value="@s.BloodGroupId">@s.GroupCode (@s.AvailableUnits avail)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">City</label>
+                <input id="hospCity" type="text" class="form-control" value="Chennai" />
+            </div>
+            <div class="col-md-4">
+                <button id="btnHospMatch" type="button" class="btn btn-primary w-100">Find Eligible Donors (AJAX)</button>
+            </div>
+        </div>
+        <div id="hospMatchResult" class="mt-3"></div>
+    </div>
+</div>
+
 <h2 class="h5 mb-2">Available Blood Stock by Group</h2>
 <partial name="_StockSummaryPartial" model="Model.StockSummaries" />
+
+@section Scripts {
+    <script>
+        document.getElementById("btnHospMatch").addEventListener("click", async function () {
+            const bgId = encodeURIComponent(document.getElementById("hospGroupId").value);
+            const city = encodeURIComponent(document.getElementById("hospCity").value || "");
+            const target = document.getElementById("hospMatchResult");
+            target.innerHTML = '<div class="text-muted">Checking availability...</div>';
+            const res = await fetch(`/Requests/MatchAvailability?bloodGroupId=${bgId}&city=${city}`);
+            const data = await res.json();
+            let html = `<div class="alert alert-info mb-0"><strong>Available Stock:</strong> ${data.availableStockUnits} | <strong>Eligible Donors (${data.city}):</strong> ${data.eligibleDonorCount}`;
+            if (data.donors.length > 0) {
+                html += '<ul class="mb-0 mt-2">';
+                for (const d of data.donors) {
+                    html += `<li>${d.fullName} (${d.bloodGroup}) - ${d.city} - ${d.phone}</li>`;
+                }
+                html += '</ul>';
+            }
+            html += '</div>';
+            target.innerHTML = html;
+        });
+    </script>
+}
