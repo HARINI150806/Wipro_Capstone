@@ -45,10 +45,25 @@ jobs:
           dotnet restore tests/BloodBankConnect.Tests/BloodBankConnect.Tests.csproj
           dotnet test tests/BloodBankConnect.Tests/BloodBankConnect.Tests.csproj --configuration ${{ env.CONFIGURATION }} --verbosity normal
 
-  docker-build-push:
-    name: Docker Build & Push to ACR
+  docker-build:
+    name: Docker Build (All Services)
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker Images for All 6 Services
+        run: |
+          for svc in DonorService.Api:donor-api InventoryService.Api:inventory-api RequestService.Api:request-api Gateway:gateway Web:web Functions:functions; do
+            proj="${svc%%:*}"
+            img="${svc##*:}"
+            docker build -t "bloodbank-$img:${{ github.sha }}" -f "src/BloodBankConnect.$proj/Dockerfile" .
+          done
+
+  push-to-acr:
+    name: Push to ACR
+    needs: docker-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ACR_LOGIN_SERVER != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +75,7 @@ jobs:
           username: ${{ secrets.ACR_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD }}
 
-      - name: Build and Push Microservice Images
+      - name: Build and Push Microservice Images to ACR
         env:
           TAG: ${{ github.sha }}
           ACR: ${{ vars.ACR_LOGIN_SERVER }}
@@ -75,7 +90,8 @@ jobs:
 
   deploy-dev:
     name: Deploy to Dev
-    needs: docker-build-push
+    needs: push-to-acr
+    if: vars.ACR_LOGIN_SERVER != ''
     runs-on: ubuntu-latest
     environment:
       name: dev
