@@ -1,0 +1,6 @@
+@BloodBankConnect.DonorService.Api_HostAddress = http://localhost:5095
+
+GET {{BloodBankConnect.DonorService.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,94 @@
+@model IEnumerable<Donor>
+@{
+    ViewData["Title"] = "Donors";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="mb-0">Registered Donors</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Register" class="btn btn-danger">Register New Donor</a>
+        @if (User.IsInRole("Admin") || User.IsInRole("Hospital"))
+        {
+            <a asp-action="ExportCsv" asp-route-city="@ViewBag.City" asp-route-bloodGroupId="@ViewBag.BloodGroupId" class="btn btn-outline-secondary">Export CSV</a>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Live AJAX Donor &amp; Stock Availability Search</h5>
+        <form asp-action="Index" method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">City</label>
+                <input type="text" id="ajaxCity" name="city" value="@ViewBag.City" class="form-control" placeholder="e.g. Chennai" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Blood Group</label>
+                <select id="ajaxBloodGroupId" name="bloodGroupId" asp-items="ViewBag.BloodGroups" class="form-select">
+                    <option value="">-- All Blood Groups --</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="button" id="btnAjaxSearch" class="btn btn-info text-dark">AJAX Check</button>
+                <button type="submit" class="btn btn-outline-primary">Filter Page</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+        <div id="ajaxMatchContainer"></div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Age</th>
+                <th>Last Donation</th>
+                <th>Eligibility</th>
+                <th>Contact</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model)
+            {
+                <tr>
+                    <td>@d.FullName</td>
+                    <td><span class="badge bg-danger">@d.BloodGroup?.GroupCode</span></td>
+                    <td>
+                        <a asp-action="ByCity" asp-route-city="@d.City">@d.City</a>
+                    </td>
+                    <td>@d.CalculateAge()</td>
+                    <td>@(d.LastDonationDate?.ToString("yyyy-MM-dd") ?? "Never")</td>
+                    <td>
+                        @if (d.IsEligible && d.MeetsCooldownRule())
+                        {
+                            <span class="badge bg-success">Eligible</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">In Cooldown / Ineligible</span>
+                        }
+                    </td>
+                    <td>@d.Phone<br /><small class="text-muted">@d.Email</small></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("btnAjaxSearch").addEventListener("click", async function () {
+            const city = encodeURIComponent(document.getElementById("ajaxCity").value || "");
+            const bloodGroupId = encodeURIComponent(document.getElementById("ajaxBloodGroupId").value || "");
+            const container = document.getElementById("ajaxMatchContainer");
+            container.innerHTML = '<div class="text-muted mt-2">Checking matching donors and stock...</div>';
+
+            const response = await fetch(`/Donors/SearchEligibleAjax?city=${city}&bloodGroupId=${bloodGroupId}`);
+            container.innerHTML = await response.text();
+        });
+    </script>
+}

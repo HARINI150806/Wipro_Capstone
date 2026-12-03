@@ -1,0 +1,39 @@
+@model IEnumerable<BloodGroupStockSummary>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Blood Group</th>
+                <th>Description</th>
+                <th>Total Units</th>
+                <th>Available</th>
+                <th>Allocated</th>
+                <th>Expiring (7d)</th>
+                <th>Expired</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="Inventory" asp-action="ByBloodGroup" asp-route-code="@item.GroupCode" class="fw-bold text-danger text-decoration-none">
+                            @item.GroupCode
+                        </a>
+                    </td>
+                    <td>@item.Description</td>
+                    <td>@item.TotalUnits</td>
+                    <td class="fw-semibold">@item.AvailableUnits</td>
+                    <td>@item.AllocatedUnits</td>
+                    <td>@item.ExpiringSoonUnits</td>
+                    <td>@item.ExpiredUnits</td>
+                    <td>
+                        <blood-stock-badge available-units="@item.AvailableUnits"></blood-stock-badge>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

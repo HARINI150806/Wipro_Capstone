@@ -1,0 +1,47 @@
+@model DonationCamp
+@{
+    ViewData["Title"] = "Create Donation Camp";
+}
+
+<h2>Create Donation Camp</h2>
+
+<form asp-action="Create" method="post" class="card p-4 shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="City" class="form-label"></label>
+            <input asp-for="City" class="form-control" />
+            <span asp-validation-for="City" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Venue" class="form-label"></label>
+            <input asp-for="Venue" class="form-control" />
+            <span asp-validation-for="Venue" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="CampDate" class="form-label"></label>
+            <input asp-for="CampDate" type="date" class="form-control" />
+            <span asp-validation-for="CampDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="TargetUnits" class="form-label"></label>
+            <input asp-for="TargetUnits" class="form-control" />
+            <span asp-validation-for="TargetUnits" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Save Camp</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

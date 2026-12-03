@@ -1,0 +1,78 @@
+@model IEnumerable<BloodUnit>
+@{
+    ViewData["Title"] = "Blood Stock Inventory";
+    var stockSummaries = ViewBag.StockSummaries as IEnumerable<BloodGroupStockSummary> ?? Enumerable.Empty<BloodGroupStockSummary>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="mb-0">
+        Blood Stock Inventory
+        @if (ViewBag.FilteredGroupCode is string groupCode)
+        {
+            <span class="badge bg-danger">@groupCode</span>
+        }
+    </h2>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="ExportStockCsv" class="btn btn-outline-secondary">Export Stock CSV</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="AddUnit" class="btn btn-danger">Add Blood Unit</a>
+            <form asp-action="FlagExpired" method="post" class="d-inline">
+                <button type="submit" class="btn btn-warning">Flag Expired Units</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="ImportUnitsCsv" method="post" enctype="multipart/form-data" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <label class="form-label mb-0 fw-semibold">Bulk CSV Import (UnitCode,BloodGroupId,DonorId,VolumeMl,CollectionDate,ExpiryDate)</label>
+                </div>
+                <div class="col-md-5">
+                    <input type="file" name="csvFile" accept=".csv" class="form-control form-control-sm" required />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Import CSV</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<h4>Stock by Blood Group (SQL View: <code>vw_BloodGroupStockSummary</code>)</h4>
+<partial name="_StockSummaryPartial" model="stockSummaries" />
+
+<h4 class="mt-4">Individual Blood Units (FEFO Order)</h4>
+<div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Unit Code</th>
+                <th>Blood Group</th>
+                <th>Donor</th>
+                <th>Volume (ml)</th>
+                <th>Collection Date</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var unit in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@unit.UnitCode</td>
+                    <td><span class="badge bg-danger">@unit.BloodGroup?.GroupCode</span></td>
+                    <td>@unit.Donor?.FullName</td>
+                    <td>@unit.VolumeMl</td>
+                    <td>@unit.CollectionDate.ToString("yyyy-MM-dd")</td>
+                    <td>@unit.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                    <td>@unit.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,67 @@
+@model DonorRegistrationViewModel
+@{
+    ViewData["Title"] = "Register Donor";
+}
+
+<h2>Donor Registration</h2>
+<p class="text-muted">Eligibility rules (validated via <code>IValidatableObject</code>): age 18&ndash;65 years and at least 90 days since last donation.</p>
+
+<form asp-action="Register" method="post" class="card p-4 shadow-sm">
+    <input type="hidden" asp-for="DonorId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="City" class="form-label"></label>
+            <input asp-for="City" class="form-control" />
+            <span asp-validation-for="City" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="BloodGroupId" class="form-label"></label>
+            <select asp-for="BloodGroupId" asp-items="Model.BloodGroups" class="form-select">
+                <option value="">-- Select Blood Group --</option>
+            </select>
+            <span asp-validation-for="BloodGroupId" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DateOfBirth" class="form-label"></label>
+            <input asp-for="DateOfBirth" class="form-control" type="date" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="LastDonationDate" class="form-label"></label>
+            <input asp-for="LastDonationDate" class="form-control" type="date" />
+            <span asp-validation-for="LastDonationDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="IsEligible" class="form-check-input" />
+                <label asp-for="IsEligible" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Register Donor</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

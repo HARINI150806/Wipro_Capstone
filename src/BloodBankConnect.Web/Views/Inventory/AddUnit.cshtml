@@ -1,0 +1,58 @@
+@model AddBloodUnitViewModel
+@{
+    ViewData["Title"] = "Add Blood Unit";
+}
+
+<h2>Add Blood Unit</h2>
+
+<form asp-action="AddUnit" method="post" class="card p-4 shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="UnitCode" class="form-label"></label>
+            <input asp-for="UnitCode" class="form-control" />
+            <span asp-validation-for="UnitCode" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="BloodGroupId" class="form-label"></label>
+            <select asp-for="BloodGroupId" asp-items="Model.BloodGroups" class="form-select"></select>
+            <span asp-validation-for="BloodGroupId" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="VolumeMl" class="form-label"></label>
+            <input asp-for="VolumeMl" class="form-control" />
+            <span asp-validation-for="VolumeMl" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DonorId" class="form-label"></label>
+            <select asp-for="DonorId" asp-items="Model.Donors" class="form-select"></select>
+            <span asp-validation-for="DonorId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DonationCampId" class="form-label"></label>
+            <select asp-for="DonationCampId" asp-items="Model.Camps" class="form-select">
+                <option value="">-- Walk-in / Blood Bank --</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CollectionDate" class="form-label"></label>
+            <input asp-for="CollectionDate" type="date" class="form-control" />
+            <span asp-validation-for="CollectionDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ExpiryDate" class="form-label"></label>
+            <input asp-for="ExpiryDate" type="date" class="form-control" />
+            <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Save Blood Unit</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

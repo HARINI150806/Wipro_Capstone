@@ -1,0 +1,63 @@
+{
+  "Routes": [
+    {
+      "DownstreamPathTemplate": "/api/auth/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "donor-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/auth/{everything}",
+      "UpstreamHttpMethod": [ "Post" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/donors/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "donor-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/donors/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/donors",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "donor-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/donors",
+      "UpstreamHttpMethod": [ "Get", "Post" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/camps/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "donor-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/camps/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/camps",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "donor-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/camps",
+      "UpstreamHttpMethod": [ "Get", "Post" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/inventory/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "inventory-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/inventory/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/requests/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "request-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/requests/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/requests",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "request-api", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/requests",
+      "UpstreamHttpMethod": [ "Get", "Post" ]
+    }
+  ],
+  "GlobalConfiguration": {
+    "BaseUrl": "http://gateway:8080"
+  }
+}

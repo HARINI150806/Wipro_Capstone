@@ -1,0 +1,85 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD}"
+    ports:
+      - "1433:1433"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  donor-api:
+    build:
+      context: .
+      dockerfile: src/BloodBankConnect.DonorService.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DonorDb: "Server=sqlserver;Database=BloodBank_DonorDb;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Jwt__SigningKey: "${JWT_SIGNING_KEY}"
+      ServiceBus__ConnectionString: "${SERVICEBUS_CONNECTION}"
+    ports:
+      - "5201:8080"
+    depends_on:
+      - sqlserver
+
+  inventory-api:
+    build:
+      context: .
+      dockerfile: src/BloodBankConnect.InventoryService.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__InventoryDb: "Server=sqlserver;Database=BloodBank_InventoryDb;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;"
+      ConnectionStrings__Redis: "redis:6379"
+      Jwt__SigningKey: "${JWT_SIGNING_KEY}"
+    ports:
+      - "5202:8080"
+    depends_on:
+      - sqlserver
+      - redis
+
+  request-api:
+    build:
+      context: .
+      dockerfile: src/BloodBankConnect.RequestService.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__RequestDb: "Server=sqlserver;Database=BloodBank_RequestDb;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;"
+      ServiceUrls__InventoryApi: "http://inventory-api:8080/"
+      Jwt__SigningKey: "${JWT_SIGNING_KEY}"
+      ServiceBus__ConnectionString: "${SERVICEBUS_CONNECTION}"
+    ports:
+      - "5203:8080"
+    depends_on:
+      - sqlserver
+      - inventory-api
+
+  gateway:
+    build:
+      context: .
+      dockerfile: src/BloodBankConnect.Gateway/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      Jwt__SigningKey: "${JWT_SIGNING_KEY}"
+    ports:
+      - "5200:8080"
+    depends_on:
+      - donor-api
+      - inventory-api
+      - request-api
+
+  web:
+    build:
+      context: .
+      dockerfile: src/BloodBankConnect.Web/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ApiGateway__UseGateway: "true"
+      ApiGateway__BaseUrl: "http://gateway:8080/"
+    ports:
+      - "5110:8080"
+    depends_on:
+      - gateway

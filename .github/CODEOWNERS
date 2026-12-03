@@ -1,0 +1,4 @@
+# Default code owner review required for all pull requests targeting main
+* @project-maintainer
+/.github/workflows/ @project-maintainer
+/deploy/ @project-maintainer

@@ -1,0 +1,21 @@
+# .NET Build Artifacts
+bin/
+obj/
+out/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Environment & Local Secrets
+.env
+*.pfx
+*.key
+appsettings.Local.json
+
+# IDE / OS
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db

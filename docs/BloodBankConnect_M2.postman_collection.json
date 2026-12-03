@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "BloodBank Connect - Milestone 2 APIs (via Ocelot Gateway)",
+    "_postman_id": "a7c2b910-1234-4b56-8901-bloodbankm2",
+    "description": "End-to-end Postman collection for BloodBank Connect M2 microservices routed through Ocelot API Gateway / Azure APIM.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:5200" },
+    { "key": "jwtToken", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "hospitalPassword", "value": "" },
+    { "key": "donorPassword", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth (JWT 3 Roles)",
+      "item": [
+        {
+          "name": "Login as Admin (Saves JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('jwtToken', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bloodbankconnect.local\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{gatewayUrl}}/gateway/auth/login"
+          }
+        },
+        {
+          "name": "Login as Hospital",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citygeneral@bloodbankconnect.local\",\n  \"password\": \"{{hospitalPassword}}\"\n}"
+            },
+            "url": "{{gatewayUrl}}/gateway/auth/login"
+          }
+        },
+        {
+          "name": "Login as Donor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.sharma@bloodbankconnect.local\",\n  \"password\": \"{{donorPassword}}\"\n}"
+            },
+            "url": "{{gatewayUrl}}/gateway/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Donor & Camp Service",
+      "item": [
+        {
+          "name": "Find Eligible Donors (City & BloodGroup)",
+          "request": {
+            "method": "GET",
+            "url": "{{gatewayUrl}}/gateway/donors/eligible?city=Chennai&bloodGroupId=8"
+          }
+        },
+        {
+          "name": "Register New Donor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Meera Krishnan\",\n  \"email\": \"meera.k@example.com\",\n  \"phone\": \"9840123456\",\n  \"dateOfBirth\": \"1995-08-12\",\n  \"lastDonationDate\": \"2026-01-15\",\n  \"city\": \"Chennai\",\n  \"isEligible\": true,\n  \"bloodGroupId\": 8\n}"
+            },
+            "url": "{{gatewayUrl}}/gateway/donors"
+          }
+        },
+        {
+          "name": "List Donation Camps",
+          "request": {
+            "method": "GET",
+            "url": "{{gatewayUrl}}/gateway/camps"
+          }
+        },
+        {
+          "name": "Register Donor for Camp (Admin/Donor JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"donorId\": 1\n}" },
+            "url": "{{gatewayUrl}}/gateway/camps/1/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Inventory Service (Redis Cached)",
+      "item": [
+        {
+          "name": "Get Blood Stock Summary (Redis Cached)",
+          "request": {
+            "method": "GET",
+            "url": "{{gatewayUrl}}/gateway/inventory/summary"
+          }
+        },
+        {
+          "name": "Add Blood Unit (Admin JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitCode\": \"BU-2026-9001\",\n  \"bloodGroupId\": 8,\n  \"donorId\": 1,\n  \"volumeMl\": 450,\n  \"collectionDate\": \"2026-12-01\",\n  \"expiryDate\": \"2027-01-05\"\n}"
+            },
+            "url": "{{gatewayUrl}}/gateway/inventory/units"
+          }
+        },
+        {
+          "name": "Flag Near-Expiry & Expired Units",
+          "request": {
+            "method": "POST",
+            "url": "{{gatewayUrl}}/gateway/inventory/flag-expiring?days=7"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Request Service (Service Bus UrgentRequest)",
+      "item": [
+        {
+          "name": "Get All Blood Requests",
+          "request": {
+            "method": "GET",
+            "url": "{{gatewayUrl}}/gateway/requests"
+          }
+        },
+        {
+          "name": "Create Urgent Request (Publishes Service Bus Event)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hospitalId\": 1,\n  \"bloodGroupId\": 8,\n  \"unitsRequired\": 2,\n  \"urgencyLevel\": 2,\n  \"requiredByDate\": \"2026-12-05\",\n  \"notes\": \"Urgent surgery stock request\"\n}"
+            },
+            "url": "{{gatewayUrl}}/gateway/requests"
+          }
+        },
+        {
+          "name": "Fulfill Blood Request (Admin JWT - FEFO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "url": "{{gatewayUrl}}/gateway/requests/1/fulfill"
+          }
+        }
+      ]
+    }
+  ]
+}

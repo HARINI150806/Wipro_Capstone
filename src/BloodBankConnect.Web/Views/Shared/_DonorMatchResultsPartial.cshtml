@@ -1,0 +1,45 @@
+@model AvailabilityMatchViewModel
+
+<div class="card border-info mt-3">
+    <div class="card-header bg-info text-dark d-flex justify-content-between align-items-center">
+        <strong>Live Match Results</strong>
+        <span>
+            Available Stock:
+            <blood-stock-badge available-units="@Model.AvailableStockUnits"></blood-stock-badge>
+        </span>
+    </div>
+    <div class="card-body">
+        @if (!Model.EligibleDonors.Any())
+        {
+            <p class="text-muted mb-0">No eligible donors matched your filter criteria.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Donor</th>
+                            <th>Blood Group</th>
+                            <th>City</th>
+                            <th>Phone</th>
+                            <th>Last Donation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var donor in Model.EligibleDonors)
+                        {
+                            <tr>
+                                <td>@donor.FullName</td>
+                                <td><span class="badge bg-danger">@donor.BloodGroup?.GroupCode</span></td>
+                                <td>@donor.City</td>
+                                <td>@donor.Phone</td>
+                                <td>@(donor.LastDonationDate?.ToString("yyyy-MM-dd") ?? "Never")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

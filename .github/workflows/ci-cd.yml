@@ -1,0 +1,127 @@
+name: BloodBank Connect CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  CONFIGURATION: 'Release'
+
+jobs:
+  build:
+    name: Build Solution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore Dependencies
+        run: dotnet restore BloodBankConnect.sln
+
+      - name: Build Solution
+        run: dotnet build BloodBankConnect.sln --no-restore --configuration ${{ env.CONFIGURATION }}
+
+  test:
+    name: Run xUnit Tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore & Test
+        run: |
+          dotnet restore tests/BloodBankConnect.Tests/BloodBankConnect.Tests.csproj
+          dotnet test tests/BloodBankConnect.Tests/BloodBankConnect.Tests.csproj --configuration ${{ env.CONFIGURATION }} --verbosity normal
+
+  docker-build-push:
+    name: Docker Build & Push to ACR
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to Azure Container Registry
+        uses: azure/docker-login@v2
+        with:
+          login-server: ${{ vars.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and Push Microservice Images
+        env:
+          TAG: ${{ github.sha }}
+          ACR: ${{ vars.ACR_LOGIN_SERVER }}
+        run: |
+          for svc in DonorService.Api:donor-api InventoryService.Api:inventory-api RequestService.Api:request-api Gateway:gateway Web:web Functions:functions; do
+            proj="${svc%%:*}"
+            img="${svc##*:}"
+            docker build -t "$ACR/bloodbank-$img:$TAG" -t "$ACR/bloodbank-$img:latest" -f "src/BloodBankConnect.$proj/Dockerfile" .
+            docker push "$ACR/bloodbank-$img:$TAG"
+            docker push "$ACR/bloodbank-$img:latest"
+          done
+
+  deploy-dev:
+    name: Deploy to Dev
+    needs: docker-build-push
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+    steps:
+      - name: Azure Login (OIDC / Service Principal)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Update Dev App Services with ACR Images
+        env:
+          TAG: ${{ github.sha }}
+          ACR: ${{ vars.ACR_LOGIN_SERVER }}
+          RG: ${{ vars.AZURE_RG_DEV }}
+        run: |
+          for svc in donor-api inventory-api request-api gateway web; do
+            az webapp config container set \
+              --resource-group "$RG" \
+              --name "${{ vars.APP_PREFIX_DEV }}-$svc" \
+              --docker-custom-image-name "$ACR/bloodbank-$svc:$TAG"
+            az webapp restart --resource-group "$RG" --name "${{ vars.APP_PREFIX_DEV }}-$svc"
+          done
+
+  deploy-prod:
+    name: Deploy to Production (Requires Approval)
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    # Configure Required Reviewers on the 'production' environment in GitHub Settings -> Environments
+    environment:
+      name: production
+    steps:
+      - name: Azure Login (OIDC / Service Principal)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Promote Verified Images to Production
+        env:
+          TAG: ${{ github.sha }}
+          ACR: ${{ vars.ACR_LOGIN_SERVER }}
+          RG: ${{ vars.AZURE_RG_PROD }}
+        run: |
+          for svc in donor-api inventory-api request-api gateway web; do
+            az webapp config container set \
+              --resource-group "$RG" \
+              --name "${{ vars.APP_PREFIX_PROD }}-$svc" \
+              --docker-custom-image-name "$ACR/bloodbank-$svc:$TAG"
+            az webapp restart --resource-group "$RG" --name "${{ vars.APP_PREFIX_PROD }}-$svc"
+          done

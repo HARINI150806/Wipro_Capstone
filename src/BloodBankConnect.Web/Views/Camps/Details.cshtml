@@ -1,0 +1,56 @@
+@model CampDetailsViewModel
+@{
+    ViewData["Title"] = Model.Camp.Title;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="text-danger mb-0">@Model.Camp.Title</h2>
+        <p class="text-muted mb-0">@Model.Camp.Venue, @Model.Camp.City &bull; @Model.Camp.CampDate.ToString("yyyy-MM-dd")</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to Camps</a>
+</div>
+
+@if (User.IsInRole("Admin") || User.IsInRole("Donor"))
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Register Donor for Camp (Many-to-Many)</h5>
+            <form asp-action="RegisterDonor" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="campId" value="@Model.Camp.CampId" />
+                <div class="col-md-8">
+                    <label class="form-label">Select Donor</label>
+                    <select name="selectedDonorId" asp-items="Model.Donors" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-danger w-100">Register for Camp</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<h4>Registered Donors (@Model.Camp.Registrations.Count)</h4>
+<table class="table table-bordered">
+    <thead class="table-light">
+        <tr>
+            <th>Donor</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Registered At (UTC)</th>
+            <th>Attendance</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var reg in Model.Camp.Registrations)
+        {
+            <tr>
+                <td>@reg.Donor?.FullName</td>
+                <td><span class="badge bg-danger">@reg.Donor?.BloodGroup?.GroupCode</span></td>
+                <td>@reg.Donor?.City</td>
+                <td>@reg.RegisteredAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@reg.AttendanceStatus</td>
+            </tr>
+        }
+    </tbody>
+</table>

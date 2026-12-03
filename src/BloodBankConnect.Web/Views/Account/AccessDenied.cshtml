@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="alert alert-warning">
+    <h4 class="alert-heading">Access Denied</h4>
+    <p>You do not have permission to perform this action. Please sign in with an authorized role (Admin, Hospital, or Donor).</p>
+    <a asp-controller="Account" asp-action="Login" class="btn btn-danger btn-sm">Sign In</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>

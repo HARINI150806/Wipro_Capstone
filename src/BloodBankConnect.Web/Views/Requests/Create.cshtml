@@ -1,0 +1,52 @@
+@model CreateRequestViewModel
+@{
+    ViewData["Title"] = "New Blood Request";
+}
+
+<h2>Create Hospital Blood Request</h2>
+
+<form asp-action="Create" method="post" class="card p-4 shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="HospitalId" class="form-label"></label>
+            <select asp-for="HospitalId" asp-items="Model.Hospitals" class="form-select"></select>
+            <span asp-validation-for="HospitalId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="BloodGroupId" class="form-label"></label>
+            <select asp-for="BloodGroupId" asp-items="Model.BloodGroups" class="form-select"></select>
+            <span asp-validation-for="BloodGroupId" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="UnitsRequired" class="form-label"></label>
+            <input asp-for="UnitsRequired" class="form-control" />
+            <span asp-validation-for="UnitsRequired" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="UrgencyLevel" class="form-label"></label>
+            <select asp-for="UrgencyLevel" asp-items="Html.GetEnumSelectList<RequestUrgency>()" class="form-select"></select>
+            <span asp-validation-for="UrgencyLevel" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="RequiredByDate" class="form-label"></label>
+            <input asp-for="RequiredByDate" type="date" class="form-control" />
+            <span asp-validation-for="RequiredByDate" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Submit Request</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
