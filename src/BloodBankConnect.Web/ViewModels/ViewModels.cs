@@ -31,6 +31,32 @@ public class DashboardViewModel
     public string? LastPreferredCity { get; set; }
 }
 
+public class AdminDashboardViewModel : DashboardViewModel
+{
+    public int ExpiringSoonUnits { get; set; }
+    public IReadOnlyList<BloodRequest> OpenRequests { get; set; } = Array.Empty<BloodRequest>();
+}
+
+public class HospitalDashboardViewModel
+{
+    public string HospitalName { get; set; } = "Hospital Portal";
+    public int? HospitalId { get; set; }
+    public int OpenRequestsCount { get; set; }
+    public int FulfilledRequestsCount { get; set; }
+    public int TotalAvailableUnits { get; set; }
+    public int EligibleDonorsCount { get; set; }
+    public IReadOnlyList<BloodRequest> MyRequests { get; set; } = Array.Empty<BloodRequest>();
+    public IReadOnlyList<BloodGroupStockSummary> StockSummaries { get; set; } = Array.Empty<BloodGroupStockSummary>();
+}
+
+public class DonorDashboardViewModel
+{
+    public Donor? Profile { get; set; }
+    public bool IsCurrentlyEligible { get; set; }
+    public int CooldownDaysRemaining { get; set; }
+    public IReadOnlyList<DonationCamp> UpcomingCamps { get; set; } = Array.Empty<DonationCamp>();
+}
+
 public class DonorRegistrationViewModel : IValidatableObject
 {
     public int DonorId { get; set; }

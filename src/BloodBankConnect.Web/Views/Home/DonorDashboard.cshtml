@@ -1,0 +1,114 @@
+@model DonorDashboardViewModel
+@{
+    ViewData["Title"] = "Donor Portal";
+}
+
+<div class="p-4 mb-4 bg-success text-white rounded-3 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <span class="badge bg-light text-success mb-1">Donor Portal</span>
+            <h1 class="h3 fw-bold mb-1">Welcome, @(Model.Profile?.FullName ?? User.Identity?.Name)</h1>
+            <p class="opacity-75 mb-0">Track your donation eligibility (90-day cooldown) and join upcoming donation camps.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Camps" asp-action="Index" class="btn btn-light text-success fw-semibold">Browse All Camps</a>
+            <a asp-controller="Agent" asp-action="Index" class="btn btn-outline-light">Ask Policy Assistant</a>
+        </div>
+    </div>
+</div>
+
+@if (Model.Profile is not null)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">My Blood Group</div>
+                    <div class="display-6 fw-bold text-danger">@Model.Profile.BloodGroup?.GroupCode</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">City</div>
+                    <div class="h3 fw-bold mt-2">@Model.Profile.City</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Last Donation</div>
+                    <div class="h4 fw-bold mt-2">@(Model.Profile.LastDonationDate?.ToString("yyyy-MM-dd") ?? "Never")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Eligibility Status</div>
+                    @if (Model.IsCurrentlyEligible)
+                    {
+                        <div class="mt-2"><span class="badge bg-success fs-6">Eligible to Donate</span></div>
+                    }
+                    else
+                    {
+                        <div class="mt-2"><span class="badge bg-warning text-dark fs-6">Cooldown (@Model.CooldownDaysRemaining d left)</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <strong>Upcoming Donation Camps</strong>
+        <a asp-controller="Camps" asp-action="Index" class="btn btn-sm btn-outline-success">All Camps</a>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.UpcomingCamps.Any())
+        {
+            <p class="p-3 mb-0 text-muted">No upcoming donation camps scheduled.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Camp</th>
+                            <th>City &amp; Venue</th>
+                            <th>Date</th>
+                            <th>Registered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var camp in Model.UpcomingCamps)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@camp.Title</td>
+                                <td>@camp.City &mdash; @camp.Venue</td>
+                                <td>@camp.CampDate.ToString("yyyy-MM-dd")</td>
+                                <td>@camp.Registrations.Count / @camp.TargetUnits</td>
+                                <td class="d-flex gap-2">
+                                    @if (Model.Profile is not null)
+                                    {
+                                        <form asp-controller="Camps" asp-action="RegisterDonor" method="post">
+                                            <input type="hidden" name="campId" value="@camp.CampId" />
+                                            <input type="hidden" name="selectedDonorId" value="@Model.Profile.DonorId" />
+                                            <button type="submit" class="btn btn-sm btn-success" disabled="@(!Model.IsCurrentlyEligible)">Register Me</button>
+                                        </form>
+                                    }
+                                    <a asp-controller="Camps" asp-action="Details" asp-route-id="@camp.CampId" class="btn btn-sm btn-outline-secondary">Details</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

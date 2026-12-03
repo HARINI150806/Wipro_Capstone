@@ -83,3 +83,15 @@ services:
       - "5110:8080"
     depends_on:
       - gateway
+
+  mcp-server:
+    build:
+      context: .
+      dockerfile: src/BloodBankConnect.McpServer/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ApiGateway__BaseUrl: "http://gateway:8080/"
+    ports:
+      - "5204:8080"
+    depends_on:
+      - gateway

@@ -54,7 +54,7 @@ jobs:
 
       - name: Build Docker Images for All 6 Services
         run: |
-          for svc in DonorService.Api:donor-api InventoryService.Api:inventory-api RequestService.Api:request-api Gateway:gateway Web:web Functions:functions; do
+          for svc in DonorService.Api:donor-api InventoryService.Api:inventory-api RequestService.Api:request-api Gateway:gateway Web:web Functions:functions McpServer:mcp-server; do
             proj="${svc%%:*}"
             img="${svc##*:}"
             docker build -t "bloodbank-$img:${{ github.sha }}" -f "src/BloodBankConnect.$proj/Dockerfile" .
@@ -80,7 +80,7 @@ jobs:
           TAG: ${{ github.sha }}
           ACR: ${{ vars.ACR_LOGIN_SERVER }}
         run: |
-          for svc in DonorService.Api:donor-api InventoryService.Api:inventory-api RequestService.Api:request-api Gateway:gateway Web:web Functions:functions; do
+          for svc in DonorService.Api:donor-api InventoryService.Api:inventory-api RequestService.Api:request-api Gateway:gateway Web:web Functions:functions McpServer:mcp-server; do
             proj="${svc%%:*}"
             img="${svc##*:}"
             docker build -t "$ACR/bloodbank-$img:$TAG" -t "$ACR/bloodbank-$img:latest" -f "src/BloodBankConnect.$proj/Dockerfile" .

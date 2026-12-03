@@ -22,17 +22,29 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Donors" asp-action="Index">Donors</a>
-                        </li>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Hospital") || User.Identity?.IsAuthenticated != true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Donors" asp-action="Index">Donors</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Inventory" asp-action="Index">Blood Stock</a>
                         </li>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Hospital"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Requests" asp-action="Index">Requests</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Admin") || User.IsInRole("Donor") || User.Identity?.IsAuthenticated != true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Camps" asp-action="Index">Donation Camps</a>
+                            </li>
+                        }
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Requests" asp-action="Index">Requests</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Camps" asp-action="Index">Donation Camps</a>
+                            <a class="nav-link fw-semibold" asp-controller="Agent" asp-action="Index">AI Assistant</a>
                         </li>
                     </ul>
                     <ul class="navbar-nav ms-auto align-items-center">
@@ -40,8 +52,8 @@
                         {
                             <li class="nav-item me-3">
                                 <span class="badge bg-light text-danger">
-                                    @(Context.Session.GetString("DisplayName") ?? User.Identity.Name)
-                                    (@(Context.Session.GetString("UserRole") ?? "User"))
+                                    @(Context.Session.GetString("DisplayName") ?? User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity.Name)
+                                    (@(Context.Session.GetString("UserRole") ?? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "User"))
                                 </span>
                             </li>
                             <li class="nav-item">

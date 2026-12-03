@@ -55,6 +55,20 @@
       "DownstreamHostAndPorts": [ { "Host": "request-api", "Port": 8080 } ],
       "UpstreamPathTemplate": "/gateway/requests",
       "UpstreamHttpMethod": [ "Get", "Post" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/mcp/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "mcp-server", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/mcp/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post" ]
+    },
+    {
+      "DownstreamPathTemplate": "/api/agent/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "mcp-server", "Port": 8080 } ],
+      "UpstreamPathTemplate": "/gateway/agent/{everything}",
+      "UpstreamHttpMethod": [ "Post" ]
     }
   ],
   "GlobalConfiguration": {
