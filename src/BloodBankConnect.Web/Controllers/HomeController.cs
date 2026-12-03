@@ -59,7 +59,6 @@ public class HomeController : Controller
     }
 
     [Authorize(Roles = nameof(UserRole.Admin))]
-    [HttpGet]
     [HttpGet("Admin/Dashboard")]
     public async Task<IActionResult> AdminDashboard()
     {
@@ -87,7 +86,6 @@ public class HomeController : Controller
     }
 
     [Authorize(Roles = $"{nameof(UserRole.Hospital)},{nameof(UserRole.Admin)}")]
-    [HttpGet]
     [HttpGet("Hospital/Dashboard")]
     public async Task<IActionResult> HospitalDashboard()
     {
@@ -116,7 +114,6 @@ public class HomeController : Controller
     }
 
     [Authorize(Roles = $"{nameof(UserRole.Donor)},{nameof(UserRole.Admin)}")]
-    [HttpGet]
     [HttpGet("DonorPortal/Dashboard")]
     public async Task<IActionResult> DonorDashboard()
     {
