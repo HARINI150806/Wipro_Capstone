@@ -84,9 +84,32 @@ public class InventoryAllocationClient : IInventoryAllocationClient
     }
 }
 
+public interface IDonorAccountClient
+{
+    Task RegisterHospitalAccountAsync(RegisterHospitalAccountDto dto);
+}
+
+public class DonorAccountClient : IDonorAccountClient
+{
+    private readonly HttpClient _httpClient;
+
+    public DonorAccountClient(HttpClient httpClient) => _httpClient = httpClient;
+
+    public async Task RegisterHospitalAccountAsync(RegisterHospitalAccountDto dto)
+    {
+        var response = await _httpClient.PostAsJsonAsync("api/auth/register-hospital", dto);
+        if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+            throw new InvalidOperationException($"An account with email '{dto.Email}' already exists.");
+        }
+        response.EnsureSuccessStatusCode();
+    }
+}
+
 public interface IRequestDomainService
 {
     Task<IReadOnlyList<HospitalDto>> GetHospitalsAsync();
+    Task<HospitalDto> RegisterHospitalAsync(RegisterHospitalDto dto);
     Task<IReadOnlyList<BloodRequestDto>> GetAllAsync();
     Task<BloodRequestDto?> GetByIdAsync(int id);
     Task<BloodRequestDto> CreateAsync(CreateBloodRequestDto dto);
@@ -98,15 +121,70 @@ public class RequestDomainService : IRequestDomainService
     private readonly RequestDbContext _db;
     private readonly IServiceBusEventPublisher _publisher;
     private readonly IInventoryAllocationClient _inventoryClient;
+    private readonly IDonorAccountClient? _donorAccountClient;
 
     public RequestDomainService(
         RequestDbContext db,
         IServiceBusEventPublisher publisher,
-        IInventoryAllocationClient inventoryClient)
+        IInventoryAllocationClient inventoryClient,
+        IDonorAccountClient? donorAccountClient = null)
     {
         _db = db;
         _publisher = publisher;
         _inventoryClient = inventoryClient;
+        _donorAccountClient = donorAccountClient;
+    }
+
+    public async Task<HospitalDto> RegisterHospitalAsync(RegisterHospitalDto dto)
+    {
+        var license = dto.LicenseNumber.Trim().ToUpperInvariant();
+        if (await _db.Hospitals.AnyAsync(h => h.LicenseNumber.ToUpper() == license))
+        {
+            throw new InvalidOperationException($"A hospital with license number '{license}' already exists.");
+        }
+
+        var hospital = new HospitalEntity
+        {
+            Name = dto.Name.Trim(),
+            LicenseNumber = license,
+            City = dto.City.Trim(),
+            Address = dto.Address.Trim(),
+            ContactPhone = dto.ContactPhone.Trim()
+        };
+
+        _db.Hospitals.Add(hospital);
+        await _db.SaveChangesAsync();
+
+        try
+        {
+            if (_donorAccountClient is not null)
+            {
+                await _donorAccountClient.RegisterHospitalAccountAsync(new RegisterHospitalAccountDto
+                {
+                    Email = dto.Email.Trim(),
+                    Password = dto.Password,
+                    FullName = hospital.Name,
+                    HospitalId = hospital.HospitalId
+                });
+            }
+        }
+        catch
+        {
+            // Roll back hospital creation if login account email conflicts or fails
+            _db.Hospitals.Remove(hospital);
+            await _db.SaveChangesAsync();
+            throw;
+        }
+
+        return new HospitalDto
+        {
+            HospitalId = hospital.HospitalId,
+            Name = hospital.Name,
+            LicenseNumber = hospital.LicenseNumber,
+            City = hospital.City,
+            Address = hospital.Address,
+            ContactPhone = hospital.ContactPhone
+        };
     }
 
     public async Task<IReadOnlyList<HospitalDto>> GetHospitalsAsync() =>

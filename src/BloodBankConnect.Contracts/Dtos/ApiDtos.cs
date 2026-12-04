@@ -74,6 +74,9 @@ public class RegisterDonorDto : IValidatableObject
     [Range(1, 8)]
     public int BloodGroupId { get; set; }
 
+    [StringLength(100, MinimumLength = 6)]
+    public string? Password { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         var today = DateTime.Today;
@@ -208,6 +211,58 @@ public class HospitalDto
     public string City { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
     public string ContactPhone { get; set; } = string.Empty;
+}
+
+public class RegisterHospitalDto
+{
+    [Required]
+    [StringLength(150, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(50, MinimumLength = 3)]
+    public string LicenseNumber { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(80, MinimumLength = 2)]
+    public string City { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(250, MinimumLength = 5)]
+    public string Address { get; set; } = string.Empty;
+
+    [Required]
+    [Phone]
+    [StringLength(20)]
+    public string ContactPhone { get; set; } = string.Empty;
+
+    [Required]
+    [EmailAddress]
+    [StringLength(150)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(100, MinimumLength = 6)]
+    public string Password { get; set; } = string.Empty;
+}
+
+public class RegisterHospitalAccountDto
+{
+    [Required]
+    [EmailAddress]
+    [StringLength(150)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(100, MinimumLength = 6)]
+    public string Password { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(120)]
+    public string FullName { get; set; } = string.Empty;
+
+    [Range(1, int.MaxValue)]
+    public int HospitalId { get; set; }
 }
 
 public class BloodRequestDto

@@ -27,6 +27,21 @@ public class AuthController : ControllerBase
         var result = await _tokenService.AuthenticateAsync(request);
         return result is null ? Unauthorized(new { message = "Invalid credentials." }) : Ok(result);
     }
+
+    [HttpPost("register-hospital")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RegisterHospital([FromBody] RegisterHospitalAccountDto request)
+    {
+        try
+        {
+            await _tokenService.RegisterHospitalAccountAsync(request);
+            return Created(string.Empty, new { message = "Hospital login account created." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = OutputEncodingHelper.EncodeForHtml(ex.Message) });
+        }
+    }
 }
 
 [ApiController]

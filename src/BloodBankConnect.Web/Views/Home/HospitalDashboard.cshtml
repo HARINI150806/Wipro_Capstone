@@ -3,141 +3,251 @@
     ViewData["Title"] = "Hospital Portal";
 }
 
-<div class="p-4 mb-4 bg-primary text-white rounded-3 shadow-sm">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <span class="badge bg-light text-primary mb-1">Hospital Portal</span>
-            <h1 class="h3 fw-bold mb-1">@Model.HospitalName</h1>
-            <p class="opacity-75 mb-0">Submit blood requests, track fulfilment status, and locate eligible city donors.</p>
+<div class="bb-hero bb-hero-hospital mb-4">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-lg-7">
+            <div class="bb-pill-badge mb-2">
+                <span class="bb-live-dot"></span>
+                <span>Clinical Coordination Hub@(Model.HospitalId.HasValue ? $" • Hospital #{Model.HospitalId}" : "")</span>
+            </div>
+            <h1 class="h2 fw-bold mb-2">@Model.HospitalName</h1>
+            <p class="text-white-50 mb-0">
+                Raise urgent blood requests, monitor FEFO allocation status, and match eligible donors in real time.
+            </p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a asp-controller="Requests" asp-action="Create" class="btn btn-light text-primary fw-semibold">+ New Blood Request</a>
-            <a asp-controller="Donors" asp-action="Index" class="btn btn-outline-light">Search Eligible Donors</a>
-            <a asp-controller="Agent" asp-action="Index" class="btn btn-warning text-dark">AI Donor Finder</a>
+        <div class="col-lg-5 d-flex justify-content-lg-end gap-2 flex-wrap">
+            <a asp-controller="Requests" asp-action="Create" class="btn btn-light text-primary rounded-pill px-3 fw-semibold shadow-sm">
+                + New Blood Request
+            </a>
+            <a asp-controller="Donors" asp-action="Index" class="btn btn-outline-light rounded-pill px-3">
+                Eligible Donors
+            </a>
+            <a asp-controller="Agent" asp-action="Index" class="btn btn-warning text-dark rounded-pill px-3 fw-semibold">
+                AI Donor Finder
+            </a>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">My Open Requests</div>
-                <div class="display-6 fw-bold text-warning">@Model.OpenRequestsCount</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">My Open Requests</span>
+                <span class="bb-stat-icon bb-soft-amber">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
             </div>
+            <div class="bb-stat-value text-warning">@Model.OpenRequestsCount</div>
+            <div class="small text-muted mt-1">Pending or partially fulfilled</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">My Fulfilled Requests</div>
-                <div class="display-6 fw-bold text-success">@Model.FulfilledRequestsCount</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">Fulfilled Requests</span>
+                <span class="bb-stat-icon bb-soft-emerald">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
             </div>
+            <div class="bb-stat-value text-success">@Model.FulfilledRequestsCount</div>
+            <div class="small text-muted mt-1">Completed via BloodBank stock</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Total Units Available</div>
-                <div class="display-6 fw-bold text-danger">@Model.TotalAvailableUnits</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">Available Units</span>
+                <span class="bb-stat-icon bb-soft-red">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </span>
             </div>
+            <div class="bb-stat-value text-danger">@Model.TotalAvailableUnits</div>
+            <div class="small text-muted mt-1">Across all 8 blood groups</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Eligible Donors</div>
-                <div class="display-6 fw-bold text-primary">@Model.EligibleDonorsCount</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">Eligible Donors</span>
+                <span class="bb-stat-icon bb-soft-blue">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
             </div>
+            <div class="bb-stat-value text-primary">@Model.EligibleDonorsCount</div>
+            <div class="small text-muted mt-1">Ready for emergency outreach</div>
         </div>
     </div>
 </div>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-light d-flex justify-content-between align-items-center">
-        <strong>My Hospital Blood Requests</strong>
-        <a asp-controller="Requests" asp-action="Create" class="btn btn-sm btn-primary">+ Create Request</a>
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="bb-card h-100">
+            <div class="bb-card-header">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">My Hospital Blood Requests</h2>
+                    <div class="small text-muted">Live request allocation progress</div>
+                </div>
+                <a asp-controller="Requests" asp-action="Create" class="btn btn-sm btn-primary rounded-pill px-3">+ Create Request</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.MyRequests.Any())
+                {
+                    <div class="p-5 text-center">
+                        <div class="bb-stat-icon bb-soft-blue mx-auto mb-3">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        </div>
+                        <h3 class="h6 fw-bold mb-1">No blood requests placed yet</h3>
+                        <p class="text-muted small mb-3">Submit a request whenever your hospital needs blood units allocated.</p>
+                        <a asp-controller="Requests" asp-action="Create" class="btn btn-primary btn-sm rounded-pill px-3">+ Create First Request</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table bb-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Group</th>
+                                    <th>Fulfilment</th>
+                                    <th>Urgency</th>
+                                    <th>Required By</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var req in Model.MyRequests)
+                                {
+                                    var pct = req.UnitsRequired > 0
+                                        ? Math.Min(100, (int)Math.Round(100.0 * req.UnitsFulfilled / req.UnitsRequired))
+                                        : 0;
+                                    var statusBadge = req.Status == RequestStatus.Fulfilled
+                                        ? "bg-success"
+                                        : req.Status == RequestStatus.PartiallyFulfilled
+                                            ? "bg-info text-dark"
+                                            : "bg-secondary";
+                                    <tr>
+                                        <td class="text-muted fw-semibold">#@req.RequestId</td>
+                                        <td><span class="bb-group-chip">@req.BloodGroup?.GroupCode</span></td>
+                                        <td style="min-width: 115px;">
+                                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                                <span>@req.UnitsFulfilled / @req.UnitsRequired</span>
+                                                <span class="text-muted">@pct%</span>
+                                            </div>
+                                            <div class="bb-progress">
+                                                <div class="bg-primary h-100" style="width: @pct%;"></div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill @(req.UrgencyLevel == RequestUrgency.Critical ? "bg-danger" : req.UrgencyLevel == RequestUrgency.Urgent ? "bg-warning text-dark" : "bg-secondary")">
+                                                @req.UrgencyLevel
+                                            </span>
+                                        </td>
+                                        <td class="small text-muted">@req.RequiredByDate.ToString("dd MMM yyyy")</td>
+                                        <td><span class="badge rounded-pill @statusBadge">@req.Status</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
     </div>
-    <div class="card-body p-0">
-        @if (!Model.MyRequests.Any())
-        {
-            <p class="p-3 mb-0 text-muted">No blood requests placed yet.</p>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table table-striped align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>Blood Group</th>
-                            <th>Fulfilled / Required</th>
-                            <th>Urgency</th>
-                            <th>Required By</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var req in Model.MyRequests)
+
+    <div class="col-lg-5">
+        <div class="bb-card h-100">
+            <div class="bb-card-header">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">Quick Donor &amp; Stock Lookup</h2>
+                    <div class="small text-muted">Instant AJAX check by blood group &amp; city</div>
+                </div>
+                <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary">Live</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="hospGroupId" class="form-label small fw-semibold text-muted">Blood Group</label>
+                    <select id="hospGroupId" class="form-select rounded-3">
+                        @foreach (var s in Model.StockSummaries)
                         {
-                            <tr>
-                                <td>@req.RequestId</td>
-                                <td><span class="badge bg-danger">@req.BloodGroup?.GroupCode</span></td>
-                                <td>@req.UnitsFulfilled / @req.UnitsRequired</td>
-                                <td><span class="badge @(req.UrgencyLevel == RequestUrgency.Critical ? "bg-danger" : req.UrgencyLevel == RequestUrgency.Urgent ? "bg-warning text-dark" : "bg-secondary")">@req.UrgencyLevel</span></td>
-                                <td>@req.RequiredByDate.ToString("yyyy-MM-dd")</td>
-                                <td>@req.Status</td>
-                            </tr>
+                            <option value="@s.BloodGroupId">@s.GroupCode (@s.AvailableUnits units available)</option>
                         }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </div>
-</div>
-
-<h2 class="h5 mb-2">Quick AJAX Donor &amp; Stock Lookup</h2>
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <label class="form-label">Blood Group</label>
-                <select id="hospGroupId" class="form-select">
-                    @foreach (var s in Model.StockSummaries)
-                    {
-                        <option value="@s.BloodGroupId">@s.GroupCode (@s.AvailableUnits avail)</option>
-                    }
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">City</label>
-                <input id="hospCity" type="text" class="form-control" value="Chennai" />
-            </div>
-            <div class="col-md-4">
-                <button id="btnHospMatch" type="button" class="btn btn-primary w-100">Find Eligible Donors (AJAX)</button>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="hospCity" class="form-label small fw-semibold text-muted">Target City</label>
+                    <input id="hospCity" type="text" class="form-control rounded-3" value="Chennai" placeholder="Enter city..." />
+                </div>
+                <button id="btnHospMatch" type="button" class="btn btn-primary w-100 rounded-pill fw-semibold py-2">
+                    Find Eligible Donors &amp; Stock
+                </button>
+                <div id="hospMatchResult" class="mt-3"></div>
             </div>
         </div>
-        <div id="hospMatchResult" class="mt-3"></div>
     </div>
 </div>
 
-<h2 class="h5 mb-2">Available Blood Stock by Group</h2>
-<partial name="_StockSummaryPartial" model="Model.StockSummaries" />
+<div class="bb-card">
+    <div class="bb-card-header">
+        <div>
+            <h2 class="h6 fw-bold mb-0">Available Blood Stock by Group</h2>
+            <div class="small text-muted">Live regional inventory breakdown</div>
+        </div>
+        <a asp-controller="Inventory" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">Inspect Inventory</a>
+    </div>
+    <div class="card-body">
+        <div class="row g-2 mb-3">
+            @foreach (var s in Model.StockSummaries)
+            {
+                <div class="col-6 col-sm-3 col-lg">
+                    <a asp-controller="Inventory" asp-action="ByBloodGroup" asp-route-code="@s.GroupCode" class="bb-mini-stock">
+                        <div class="fw-bold text-danger fs-6">@s.GroupCode</div>
+                        <div class="fw-bold text-dark">@s.AvailableUnits</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">units ready</div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="card-body p-0 border-top">
+        <partial name="_StockSummaryPartial" model="Model.StockSummaries" />
+    </div>
+</div>
 
 @section Scripts {
     <script>
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text ?? "";
+            return div.innerHTML;
+        }
+
         document.getElementById("btnHospMatch").addEventListener("click", async function () {
             const bgId = encodeURIComponent(document.getElementById("hospGroupId").value);
             const city = encodeURIComponent(document.getElementById("hospCity").value || "");
             const target = document.getElementById("hospMatchResult");
-            target.innerHTML = '<div class="text-muted">Checking availability...</div>';
+            target.innerHTML = '<div class="p-3 rounded-3 bg-light text-muted small">Checking live blood bank stock &amp; eligible donors...</div>';
             const res = await fetch(`/Requests/MatchAvailability?bloodGroupId=${bgId}&city=${city}`);
             const data = await res.json();
-            let html = `<div class="alert alert-info mb-0"><strong>Available Stock:</strong> ${data.availableStockUnits} | <strong>Eligible Donors (${data.city}):</strong> ${data.eligibleDonorCount}`;
-            if (data.donors.length > 0) {
-                html += '<ul class="mb-0 mt-2">';
+
+            let html = `<div class="p-3 rounded-3 border bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-semibold text-muted">Stock Units</span>
+                    <span class="badge rounded-pill bg-danger">${escapeHtml(String(data.availableStockUnits))}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small fw-semibold text-muted">Eligible Donors (${escapeHtml(data.city)})</span>
+                    <span class="badge rounded-pill bg-primary">${escapeHtml(String(data.eligibleDonorCount))}</span>
+                </div>`;
+
+            if (data.donors && data.donors.length > 0) {
+                html += '<hr class="my-2" /><div class="small fw-semibold mb-1">Matched Donors</div><ul class="list-unstyled mb-0 small d-flex flex-column gap-1">';
                 for (const d of data.donors) {
-                    html += `<li>${d.fullName} (${d.bloodGroup}) - ${d.city} - ${d.phone}</li>`;
+                    html += `<li class="p-2 rounded bg-white border d-flex justify-content-between align-items-center">
+                        <span><strong>${escapeHtml(d.fullName)}</strong> &middot; ${escapeHtml(d.bloodGroup)} (${escapeHtml(d.city)})</span>
+                        <span class="text-primary fw-semibold">${escapeHtml(d.phone)}</span>
+                    </li>`;
                 }
                 html += '</ul>';
             }

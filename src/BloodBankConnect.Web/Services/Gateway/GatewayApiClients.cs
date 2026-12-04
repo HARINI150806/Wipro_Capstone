@@ -76,6 +76,28 @@ public class GatewayAuthService : IAuthService
     }
 
     public Task<UserAccount?> GetByIdAsync(int userAccountId) => Task.FromResult<UserAccount?>(null);
+
+    public async Task RegisterHospitalAsync(Hospital hospital, string email, string password)
+    {
+        var payload = new RegisterHospitalDto
+        {
+            Name = hospital.Name,
+            LicenseNumber = hospital.LicenseNumber,
+            City = hospital.City,
+            Address = hospital.Address,
+            ContactPhone = hospital.ContactPhone,
+            Email = email,
+            Password = password
+        };
+
+        var response = await _httpClient.PostAsJsonAsync("gateway/requests/hospitals", payload);
+        if (response.StatusCode == HttpStatusCode.Conflict)
+        {
+            throw new DuplicateEntityException("A hospital with this license number or email already exists.");
+        }
+
+        response.EnsureSuccessStatusCode();
+    }
 }
 
 public class GatewayDonorService : IDonorService
@@ -107,7 +129,7 @@ public class GatewayDonorService : IDonorService
     public async Task<bool> IsEmailAvailableAsync(string email, int? excludeDonorId = null) =>
         await _httpClient.GetFromJsonAsync<bool>($"gateway/donors/check-email?email={Uri.EscapeDataString(email)}");
 
-    public async Task<Donor> RegisterDonorAsync(Donor donor)
+    public async Task<Donor> RegisterDonorAsync(Donor donor, string? password = null)
     {
         var payload = new RegisterDonorDto
         {
@@ -118,7 +140,8 @@ public class GatewayDonorService : IDonorService
             LastDonationDate = donor.LastDonationDate,
             City = donor.City,
             IsEligible = donor.IsEligible,
-            BloodGroupId = donor.BloodGroupId
+            BloodGroupId = donor.BloodGroupId,
+            Password = password
         };
 
         var response = await _httpClient.PostAsJsonAsync("gateway/donors", payload);

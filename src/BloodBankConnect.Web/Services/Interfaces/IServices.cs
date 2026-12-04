@@ -36,7 +36,7 @@ public interface IDonorService
     Task<IReadOnlyList<Donor>> GetAllDonorsAsync();
     Task<Donor?> GetDonorByIdAsync(int donorId);
     Task<bool> IsEmailAvailableAsync(string email, int? excludeDonorId = null);
-    Task<Donor> RegisterDonorAsync(Donor donor);
+    Task<Donor> RegisterDonorAsync(Donor donor, string? password = null);
     Task<IReadOnlyList<Donor>> FindEligibleDonorsAsync(string? city, int? bloodGroupId);
     bool IsDonorCurrentlyEligible(Donor donor, DateTime? asOfDate = null);
 }
@@ -79,4 +79,5 @@ public interface IAuthService
 {
     Task<UserAccount?> AuthenticateAsync(string email, string password);
     Task<UserAccount?> GetByIdAsync(int userAccountId);
+    Task RegisterHospitalAsync(Hospital hospital, string email, string password);
 }

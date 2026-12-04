@@ -24,6 +24,12 @@ builder.Services.AddHttpClient<IInventoryAllocationClient, InventoryAllocationCl
     client.BaseAddress = new Uri(inventoryBaseUrl);
 });
 
+var donorBaseUrl = builder.Configuration["ServiceUrls:DonorApi"] ?? "http://localhost:5201/";
+builder.Services.AddHttpClient<IDonorAccountClient, DonorAccountClient>(client =>
+{
+    client.BaseAddress = new Uri(donorBaseUrl);
+});
+
 var jwtSettings = JwtConfigurationHelper.ReadJwtSettings(builder.Configuration);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

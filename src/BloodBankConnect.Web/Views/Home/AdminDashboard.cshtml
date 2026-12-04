@@ -1,111 +1,249 @@
 @model AdminDashboardViewModel
 @{
     ViewData["Title"] = "Admin Portal";
+    var totalAvailable = Model.StockSummaries.Sum(s => s.AvailableUnits);
+    var lowStockGroups = Model.StockSummaries.Where(s => s.AvailableUnits <= 2).OrderBy(s => s.AvailableUnits).ToList();
 }
 
-<div class="p-4 mb-4 bg-dark text-white rounded-3 shadow-sm">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <span class="badge bg-danger mb-1">Admin Portal</span>
-            <h1 class="h3 fw-bold mb-1">BloodBank Operations &amp; Inventory Control</h1>
-            <p class="text-light opacity-75 mb-0">Manage blood units, fulfill hospital requests (FEFO), and organize donation camps.</p>
+<div class="bb-hero bb-hero-admin mb-4">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-lg-7">
+            <div class="bb-pill-badge mb-2">
+                <span class="bb-live-dot"></span>
+                <span>Operations Command Center &bull; FEFO Active</span>
+            </div>
+            <h1 class="h2 fw-bold mb-2">BloodBank Operations &amp; Inventory Control</h1>
+            <p class="text-white-50 mb-0">
+                Real-time visibility across donor readiness, blood unit expiry, hospital fulfilment, and active donation drives.
+            </p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a asp-controller="Inventory" asp-action="AddUnit" class="btn btn-danger">+ Add Blood Unit</a>
+        <div class="col-lg-5 d-flex justify-content-lg-end gap-2 flex-wrap">
+            <a asp-controller="Inventory" asp-action="AddUnit" class="btn btn-danger rounded-pill px-3 fw-semibold shadow-sm">
+                + Add Blood Unit
+            </a>
             <form asp-controller="Inventory" asp-action="FlagExpired" method="post" class="d-inline">
-                <button type="submit" class="btn btn-warning">Flag Expired Units</button>
+                <button type="submit" class="btn btn-warning rounded-pill px-3 fw-semibold text-dark">
+                    Flag Expired Units
+                </button>
             </form>
-            <a asp-controller="Camps" asp-action="Create" class="btn btn-outline-light">+ Create Camp</a>
+            <a asp-controller="Camps" asp-action="Create" class="btn btn-outline-light rounded-pill px-3">
+                + Create Camp
+            </a>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm border-danger">
-            <div class="card-body">
-                <div class="text-muted small">Registered Donors</div>
-                <div class="display-6 fw-bold">@Model.TotalDonors</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">Registered Donors</span>
+                <span class="bb-stat-icon bb-soft-red">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+            </div>
+            <div class="bb-stat-value text-dark">@Model.TotalDonors</div>
+            <div class="small text-muted mt-1">
+                <span class="text-success fw-semibold">@Model.EligibleDonors eligible</span> currently ready
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm border-warning">
-            <div class="card-body">
-                <div class="text-muted small">Open Requests</div>
-                <div class="display-6 fw-bold text-warning">@Model.PendingRequests</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">Open Requests</span>
+                <span class="bb-stat-icon bb-soft-amber">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
             </div>
+            <div class="bb-stat-value text-warning">@Model.PendingRequests</div>
+            <div class="small text-muted mt-1">Awaiting FEFO unit allocation</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm border-info">
-            <div class="card-body">
-                <div class="text-muted small">Expiring Within 7 Days</div>
-                <div class="display-6 fw-bold text-danger">@Model.ExpiringSoonUnits</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">Expiring Within 7d</span>
+                <span class="bb-stat-icon bb-soft-red">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
             </div>
+            <div class="bb-stat-value @(Model.ExpiringSoonUnits > 0 ? "text-danger" : "text-dark")">@Model.ExpiringSoonUnits</div>
+            <div class="small text-muted mt-1">Prioritized first in FEFO queue</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm border-primary">
-            <div class="card-body">
-                <div class="text-muted small">Upcoming Camps</div>
-                <div class="display-6 fw-bold text-primary">@Model.UpcomingCamps</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="bb-stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bb-stat-label">Upcoming Camps</span>
+                <span class="bb-stat-icon bb-soft-blue">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+            </div>
+            <div class="bb-stat-value text-primary">@Model.UpcomingCamps</div>
+            <div class="small text-muted mt-1">
+                <span class="fw-semibold text-dark">@totalAvailable</span> total units in stock
             </div>
         </div>
     </div>
 </div>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-light d-flex justify-content-between align-items-center">
-        <strong>Pending Hospital Requests Queue</strong>
-        <a asp-controller="Requests" asp-action="Index" class="btn btn-sm btn-outline-danger">View All Requests</a>
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="bb-card h-100">
+            <div class="bb-card-header">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">Pending Hospital Requests Queue</h2>
+                    <div class="small text-muted">Sorted for First-Expired-First-Out (FEFO) dispatch</div>
+                </div>
+                <a asp-controller="Requests" asp-action="Index" class="btn btn-sm btn-outline-danger rounded-pill px-3">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.OpenRequests.Any())
+                {
+                    <div class="p-5 text-center">
+                        <div class="bb-stat-icon bb-soft-emerald mx-auto mb-3">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <h3 class="h6 fw-bold mb-1">All caught up!</h3>
+                        <p class="text-muted small mb-0">There are currently no pending hospital blood requests.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table bb-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Hospital</th>
+                                    <th>Group</th>
+                                    <th>Fulfilment</th>
+                                    <th>Urgency</th>
+                                    <th>Required By</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var req in Model.OpenRequests)
+                                {
+                                    var pct = req.UnitsRequired > 0
+                                        ? Math.Min(100, (int)Math.Round(100.0 * req.UnitsFulfilled / req.UnitsRequired))
+                                        : 0;
+                                    <tr>
+                                        <td class="text-muted fw-semibold">#@req.RequestId</td>
+                                        <td>
+                                            <div class="fw-semibold text-dark">@req.Hospital?.Name</div>
+                                            <div class="small text-muted">@req.Hospital?.City</div>
+                                        </td>
+                                        <td><span class="bb-group-chip">@req.BloodGroup?.GroupCode</span></td>
+                                        <td style="min-width: 120px;">
+                                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                                <span>@req.UnitsFulfilled / @req.UnitsRequired</span>
+                                                <span class="text-muted">@pct%</span>
+                                            </div>
+                                            <div class="bb-progress">
+                                                <div class="bg-success h-100" style="width: @pct%;"></div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill @(req.UrgencyLevel == RequestUrgency.Critical ? "bg-danger" : req.UrgencyLevel == RequestUrgency.Urgent ? "bg-warning text-dark" : "bg-secondary")">
+                                                @req.UrgencyLevel
+                                            </span>
+                                        </td>
+                                        <td class="small text-muted">@req.RequiredByDate.ToString("dd MMM yyyy")</td>
+                                        <td class="text-end">
+                                            <form asp-controller="Requests" asp-action="Fulfill" asp-route-id="@req.RequestId" method="post">
+                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">Fulfill (FEFO)</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="bb-card">
+            <div class="bb-card-header">
+                <h2 class="h6 fw-bold mb-0">Quick Admin Actions</h2>
+            </div>
+            <div class="card-body d-flex flex-column gap-2">
+                <a asp-controller="Inventory" asp-action="Index" class="bb-shortcut-tile">
+                    <div>
+                        <div class="fw-semibold small">Manage Blood Units &amp; CSV</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Import units or review shelf life</div>
+                    </div>
+                    <span class="text-muted">&rarr;</span>
+                </a>
+                <a asp-controller="Donors" asp-action="Index" class="bb-shortcut-tile">
+                    <div>
+                        <div class="fw-semibold small">Donor Registry</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">@Model.EligibleDonors of @Model.TotalDonors donors eligible</div>
+                    </div>
+                    <span class="text-muted">&rarr;</span>
+                </a>
+                <a asp-controller="Agent" asp-action="Index" class="bb-shortcut-tile">
+                    <div>
+                        <div class="fw-semibold small">AI Operations Assistant</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">MCP tools &amp; policy Q&amp;A</div>
+                    </div>
+                    <span class="text-muted">&rarr;</span>
+                </a>
+                <a asp-controller="Inventory" asp-action="ExportStockCsv" class="bb-shortcut-tile">
+                    <div>
+                        <div class="fw-semibold small">Export Stock Report (CSV)</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Download live inventory snapshot</div>
+                    </div>
+                    <span class="text-muted">&darr;</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="bb-card">
+            <div class="bb-card-header">
+                <h2 class="h6 fw-bold mb-0">Low Stock Watchlist</h2>
+                <span class="badge rounded-pill @(lowStockGroups.Any() ? "bg-danger" : "bg-success")">
+                    @(lowStockGroups.Any() ? $"{lowStockGroups.Count} low" : "Healthy")
+                </span>
+            </div>
+            <div class="card-body">
+                @if (!lowStockGroups.Any())
+                {
+                    <p class="small text-muted mb-0">Every blood group currently holds more than 2 available units.</p>
+                }
+                else
+                {
+                    <div class="row g-2">
+                        @foreach (var grp in lowStockGroups)
+                        {
+                            <div class="col-6">
+                                <a asp-controller="Inventory" asp-action="ByBloodGroup" asp-route-code="@grp.GroupCode" class="bb-mini-stock">
+                                    <div class="fw-bold text-danger">@grp.GroupCode</div>
+                                    <div class="small text-muted">@grp.AvailableUnits avail</div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bb-card">
+    <div class="bb-card-header">
+        <div>
+            <h2 class="h6 fw-bold mb-0">Inventory Stock Summary</h2>
+            <div class="small text-muted">Click any blood group badge to inspect individual units</div>
+        </div>
+        <a asp-controller="Inventory" asp-action="ExportStockCsv" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Export Stock CSV</a>
     </div>
     <div class="card-body p-0">
-        @if (!Model.OpenRequests.Any())
-        {
-            <p class="p-3 mb-0 text-muted">No pending hospital requests.</p>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>Hospital</th>
-                            <th>Group</th>
-                            <th>Fulfilled / Required</th>
-                            <th>Urgency</th>
-                            <th>Required By</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var req in Model.OpenRequests)
-                        {
-                            <tr>
-                                <td>@req.RequestId</td>
-                                <td>@req.Hospital?.Name (@req.Hospital?.City)</td>
-                                <td><span class="badge bg-danger">@req.BloodGroup?.GroupCode</span></td>
-                                <td>@req.UnitsFulfilled / @req.UnitsRequired</td>
-                                <td><span class="badge @(req.UrgencyLevel == RequestUrgency.Critical ? "bg-danger" : req.UrgencyLevel == RequestUrgency.Urgent ? "bg-warning text-dark" : "bg-secondary")">@req.UrgencyLevel</span></td>
-                                <td>@req.RequiredByDate.ToString("yyyy-MM-dd")</td>
-                                <td>
-                                    <form asp-controller="Requests" asp-action="Fulfill" asp-route-id="@req.RequestId" method="post">
-                                        <button type="submit" class="btn btn-sm btn-success">Fulfill (FEFO)</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
+        <partial name="_StockSummaryPartial" model="Model.StockSummaries" />
     </div>
 </div>
-
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="h5 mb-0">Inventory Stock Summary</h2>
-    <a asp-controller="Inventory" asp-action="ExportStockCsv" class="btn btn-sm btn-outline-secondary">Export Stock CSV</a>
-</div>
-<partial name="_StockSummaryPartial" model="Model.StockSummaries" />

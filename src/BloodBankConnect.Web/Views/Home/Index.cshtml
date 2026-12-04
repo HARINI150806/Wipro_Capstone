@@ -9,9 +9,10 @@
             <h1 class="h3 text-danger fw-bold mb-1">BloodBank Connect</h1>
             <p class="text-muted mb-0">Choose your portal or sign in to access Admin, Hospital, or Donor workflows.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
             <a asp-controller="Account" asp-action="Login" class="btn btn-danger">Sign In</a>
-            <a asp-controller="Donors" asp-action="Register" class="btn btn-outline-danger">Register as Donor</a>
+            <a asp-controller="Donors" asp-action="Register" class="btn btn-outline-success">Register as Donor</a>
+            <a asp-controller="Account" asp-action="RegisterHospital" class="btn btn-outline-primary">Register Hospital</a>
         </div>
     </div>
 </div>

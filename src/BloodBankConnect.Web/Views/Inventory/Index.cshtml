@@ -4,21 +4,24 @@
     var stockSummaries = ViewBag.StockSummaries as IEnumerable<BloodGroupStockSummary> ?? Enumerable.Empty<BloodGroupStockSummary>();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <h2 class="mb-0">
-        Blood Stock Inventory
-        @if (ViewBag.FilteredGroupCode is string groupCode)
-        {
-            <span class="badge bg-danger">@groupCode</span>
-        }
-    </h2>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">
+            Blood Stock Inventory
+            @if (ViewBag.FilteredGroupCode is string groupCode)
+            {
+                <span class="bb-group-chip ms-2">@groupCode</span>
+            }
+        </h2>
+        <p class="text-muted small mb-0">Live stock levels across blood groups and individual collected units.</p>
+    </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a asp-action="ExportStockCsv" class="btn btn-outline-secondary">Export Stock CSV</a>
+        <a asp-action="ExportStockCsv" class="btn btn-outline-secondary rounded-pill px-3">Export CSV</a>
         @if (User.IsInRole("Admin"))
         {
-            <a asp-action="AddUnit" class="btn btn-danger">Add Blood Unit</a>
+            <a asp-action="AddUnit" class="btn btn-danger rounded-pill px-3 fw-semibold">+ Add Blood Unit</a>
             <form asp-action="FlagExpired" method="post" class="d-inline">
-                <button type="submit" class="btn btn-warning">Flag Expired Units</button>
+                <button type="submit" class="btn btn-warning rounded-pill px-3 fw-semibold text-dark">Flag Expired</button>
             </form>
         }
     </div>
@@ -26,53 +29,71 @@
 
 @if (User.IsInRole("Admin"))
 {
-    <div class="card mb-4">
+    <div class="bb-card mb-4">
         <div class="card-body">
-            <form asp-action="ImportUnitsCsv" method="post" enctype="multipart/form-data" class="row g-2 align-items-center">
-                <div class="col-md-5">
-                    <label class="form-label mb-0 fw-semibold">Bulk CSV Import (UnitCode,BloodGroupId,DonorId,VolumeMl,CollectionDate,ExpiryDate)</label>
+            <form asp-action="ImportUnitsCsv" method="post" enctype="multipart/form-data" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="fw-semibold">Bulk CSV Import</div>
+                    <div class="small text-muted">Upload a <code>.csv</code> file to add units in bulk.</div>
                 </div>
-                <div class="col-md-5">
-                    <input type="file" name="csvFile" accept=".csv" class="form-control form-control-sm" required />
+                <div class="col-md-6">
+                    <input type="file" name="csvFile" accept=".csv" class="form-control" required />
                 </div>
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Import CSV</button>
+                    <button type="submit" class="btn btn-outline-primary rounded-pill w-100 fw-semibold">Import CSV</button>
                 </div>
             </form>
         </div>
     </div>
 }
 
-<h4>Stock by Blood Group (SQL View: <code>vw_BloodGroupStockSummary</code>)</h4>
-<partial name="_StockSummaryPartial" model="stockSummaries" />
+<div class="bb-card mb-4">
+    <div class="bb-card-header">
+        <h3 class="h6 fw-bold mb-0">Stock by Blood Group</h3>
+    </div>
+    <div class="card-body p-0">
+        <partial name="_StockSummaryPartial" model="stockSummaries" />
+    </div>
+</div>
 
-<h4 class="mt-4">Individual Blood Units (FEFO Order)</h4>
-<div class="table-responsive">
-    <table class="table table-sm table-bordered align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Unit Code</th>
-                <th>Blood Group</th>
-                <th>Donor</th>
-                <th>Volume (ml)</th>
-                <th>Collection Date</th>
-                <th>Expiry Date</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var unit in Model)
-            {
-                <tr>
-                    <td class="fw-semibold">@unit.UnitCode</td>
-                    <td><span class="badge bg-danger">@unit.BloodGroup?.GroupCode</span></td>
-                    <td>@unit.Donor?.FullName</td>
-                    <td>@unit.VolumeMl</td>
-                    <td>@unit.CollectionDate.ToString("yyyy-MM-dd")</td>
-                    <td>@unit.ExpiryDate.ToString("yyyy-MM-dd")</td>
-                    <td>@unit.Status</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<div class="bb-card">
+    <div class="bb-card-header">
+        <h3 class="h6 fw-bold mb-0">Individual Blood Units</h3>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table bb-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Unit Code</th>
+                        <th>Blood Group</th>
+                        <th>Donor</th>
+                        <th>Volume (ml)</th>
+                        <th>Collection Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var unit in Model)
+                    {
+                        var statusClass = unit.Status == BloodUnitStatus.Available
+                            ? "bg-success"
+                            : unit.Status == BloodUnitStatus.Allocated
+                                ? "bg-primary"
+                                : "bg-secondary";
+                        <tr>
+                            <td class="fw-semibold">@unit.UnitCode</td>
+                            <td><span class="bb-group-chip">@unit.BloodGroup?.GroupCode</span></td>
+                            <td>@(unit.Donor?.FullName ?? "-")</td>
+                            <td>@unit.VolumeMl ml</td>
+                            <td class="small text-muted">@unit.CollectionDate.ToString("dd MMM yyyy")</td>
+                            <td class="small text-muted">@unit.ExpiryDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge rounded-pill @statusClass">@unit.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

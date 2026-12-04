@@ -21,6 +21,50 @@ public class LoginViewModel
     public string? ReturnUrl { get; set; }
 }
 
+public class RegisterHospitalViewModel
+{
+    [Required]
+    [StringLength(150, MinimumLength = 2)]
+    [Display(Name = "Hospital Name")]
+    public string Name { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(50, MinimumLength = 3)]
+    [Display(Name = "License Number")]
+    public string LicenseNumber { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(80, MinimumLength = 2)]
+    public string City { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(250, MinimumLength = 5)]
+    public string Address { get; set; } = string.Empty;
+
+    [Required]
+    [Phone]
+    [StringLength(20)]
+    [Display(Name = "Contact Phone")]
+    public string ContactPhone { get; set; } = string.Empty;
+
+    [Required]
+    [EmailAddress]
+    [StringLength(150)]
+    [Display(Name = "Login Email")]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    [DataType(DataType.Password)]
+    [StringLength(100, MinimumLength = 6)]
+    public string Password { get; set; } = string.Empty;
+
+    [Required]
+    [DataType(DataType.Password)]
+    [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+    [Display(Name = "Confirm Password")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}
+
 public class DashboardViewModel
 {
     public IReadOnlyList<BloodGroupStockSummary> StockSummaries { get; set; } = Array.Empty<BloodGroupStockSummary>();
@@ -96,6 +140,18 @@ public class DonorRegistrationViewModel : IValidatableObject
     [Required]
     [Display(Name = "Blood Group")]
     public int BloodGroupId { get; set; }
+
+    [Required]
+    [DataType(DataType.Password)]
+    [StringLength(100, MinimumLength = 6)]
+    [Display(Name = "Account Password")]
+    public string Password { get; set; } = string.Empty;
+
+    [Required]
+    [DataType(DataType.Password)]
+    [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+    [Display(Name = "Confirm Password")]
+    public string ConfirmPassword { get; set; } = string.Empty;
 
     public IEnumerable<SelectListItem> BloodGroups { get; set; } = Enumerable.Empty<SelectListItem>();
 

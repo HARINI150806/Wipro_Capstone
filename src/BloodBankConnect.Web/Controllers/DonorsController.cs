@@ -97,9 +97,11 @@ public class DonorsController : Controller
 
         try
         {
-            await _donorService.RegisterDonorAsync(donor);
-            TempData["SuccessMessage"] = $"Donor '{donor.FullName}' registered successfully.";
-            return RedirectToAction(nameof(Index));
+            await _donorService.RegisterDonorAsync(donor, model.Password);
+            TempData["SuccessMessage"] = $"Donor '{donor.FullName}' registered successfully. You can now sign in with your email and password.";
+            return User.Identity?.IsAuthenticated == true
+                ? RedirectToAction(nameof(Index))
+                : RedirectToAction("Login", "Account");
         }
         catch (Exception ex) when (ex is DonorIneligibleException or DuplicateEntityException)
         {

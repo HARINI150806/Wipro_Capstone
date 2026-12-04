@@ -1,18 +1,32 @@
 @model DonorDashboardViewModel
 @{
     ViewData["Title"] = "Donor Portal";
+    var displayDonorName = Model.Profile?.FullName ?? User.Identity?.Name ?? "Donor";
+    var cooldownCompleted = Math.Max(0, 90 - Model.CooldownDaysRemaining);
+    var cooldownPct = Model.IsCurrentlyEligible
+        ? 100
+        : Math.Min(100, (int)Math.Round(100.0 * cooldownCompleted / 90.0));
 }
 
-<div class="p-4 mb-4 bg-success text-white rounded-3 shadow-sm">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <span class="badge bg-light text-success mb-1">Donor Portal</span>
-            <h1 class="h3 fw-bold mb-1">Welcome, @(Model.Profile?.FullName ?? User.Identity?.Name)</h1>
-            <p class="opacity-75 mb-0">Track your donation eligibility (90-day cooldown) and join upcoming donation camps.</p>
+<div class="bb-hero bb-hero-donor mb-4">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-lg-8">
+            <div class="bb-pill-badge mb-2">
+                <span class="bb-live-dot"></span>
+                <span>Donor Wellness &amp; Impact Portal</span>
+            </div>
+            <h1 class="h2 fw-bold mb-2">Welcome, @displayDonorName</h1>
+            <p class="text-white-50 mb-0">
+                Follow your 90-day donation cooldown progress, check eligibility, and reserve your spot at upcoming camps.
+            </p>
         </div>
-        <div class="d-flex gap-2">
-            <a asp-controller="Camps" asp-action="Index" class="btn btn-light text-success fw-semibold">Browse All Camps</a>
-            <a asp-controller="Agent" asp-action="Index" class="btn btn-outline-light">Ask Policy Assistant</a>
+        <div class="col-lg-4 d-flex justify-content-lg-end gap-2 flex-wrap">
+            <a asp-controller="Camps" asp-action="Index" class="btn btn-light text-success rounded-pill px-3 fw-semibold shadow-sm">
+                Browse All Camps
+            </a>
+            <a asp-controller="Agent" asp-action="Index" class="btn btn-outline-light rounded-pill px-3">
+                Policy Assistant
+            </a>
         </div>
     </div>
 </div>
@@ -20,89 +34,163 @@
 @if (Model.Profile is not null)
 {
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <div class="text-muted small">My Blood Group</div>
-                    <div class="display-6 fw-bold text-danger">@Model.Profile.BloodGroup?.GroupCode</div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="bb-stat-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="bb-stat-label">My Blood Group</span>
+                    <span class="bb-stat-icon bb-soft-red">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                    </span>
                 </div>
+                <div class="bb-stat-value text-danger">@Model.Profile.BloodGroup?.GroupCode</div>
+                <div class="small text-muted mt-1">Verified donor blood type</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <div class="text-muted small">City</div>
-                    <div class="h3 fw-bold mt-2">@Model.Profile.City</div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="bb-stat-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="bb-stat-label">City</span>
+                    <span class="bb-stat-icon bb-soft-blue">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </span>
                 </div>
+                <div class="h3 fw-bold mb-0 text-dark">@Model.Profile.City</div>
+                <div class="small text-muted mt-2">Active outreach location</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <div class="text-muted small">Last Donation</div>
-                    <div class="h4 fw-bold mt-2">@(Model.Profile.LastDonationDate?.ToString("yyyy-MM-dd") ?? "Never")</div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="bb-stat-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="bb-stat-label">Last Donation</span>
+                    <span class="bb-stat-icon bb-soft-slate">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
                 </div>
+                <div class="h4 fw-bold mb-0 text-dark">@(Model.Profile.LastDonationDate?.ToString("dd MMM yyyy") ?? "Never")</div>
+                <div class="small text-muted mt-2">90-day clinical recovery window</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <div class="text-muted small">Eligibility Status</div>
-                    @if (Model.IsCurrentlyEligible)
-                    {
-                        <div class="mt-2"><span class="badge bg-success fs-6">Eligible to Donate</span></div>
-                    }
-                    else
-                    {
-                        <div class="mt-2"><span class="badge bg-warning text-dark fs-6">Cooldown (@Model.CooldownDaysRemaining d left)</span></div>
-                    }
+        <div class="col-sm-6 col-xl-3">
+            <div class="bb-stat-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="bb-stat-label">Eligibility Status</span>
+                    <span class="bb-stat-icon @(Model.IsCurrentlyEligible ? "bb-soft-emerald" : "bb-soft-amber")">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
                 </div>
+                @if (Model.IsCurrentlyEligible)
+                {
+                    <span class="badge rounded-pill bg-success px-3 py-2 fs-6">Eligible to Donate</span>
+                    <div class="small text-muted mt-2">You can register for any camp below</div>
+                }
+                else
+                {
+                    <span class="badge rounded-pill bg-warning text-dark px-3 py-2 fs-6">Cooldown (@Model.CooldownDaysRemaining d left)</span>
+                    <div class="small text-muted mt-2">Camp registration unlocks at 90 days</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="bb-card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">90-Day Recovery &amp; Readiness Tracker</h2>
+                    <div class="small text-muted">
+                        @(Model.IsCurrentlyEligible
+                            ? "Recovery cycle complete — you are cleared to donate."
+                            : $"{cooldownCompleted} of 90 recovery days completed ({Model.CooldownDaysRemaining} days remaining).")
+                    </div>
+                </div>
+                <span class="fw-bold small @(Model.IsCurrentlyEligible ? "text-success" : "text-warning")">@cooldownPct% Ready</span>
+            </div>
+            <div class="bb-progress" style="height: 10px;">
+                <div class="@(Model.IsCurrentlyEligible ? "bg-success" : "bg-warning") h-100" style="width: @cooldownPct%;"></div>
             </div>
         </div>
     </div>
 }
+else
+{
+    <div class="bb-card mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="h6 fw-bold mb-1">Donor Profile Not Linked</h2>
+                <p class="small text-muted mb-0">Complete donor registration to link your blood group and 90-day eligibility tracker to this account.</p>
+            </div>
+            <a asp-controller="Donors" asp-action="Register" class="btn btn-success btn-sm rounded-pill px-3">Register Donor Profile</a>
+        </div>
+    </div>
+}
 
-<div class="card shadow-sm">
-    <div class="card-header bg-light d-flex justify-content-between align-items-center">
-        <strong>Upcoming Donation Camps</strong>
-        <a asp-controller="Camps" asp-action="Index" class="btn btn-sm btn-outline-success">All Camps</a>
+<div class="bb-card">
+    <div class="bb-card-header">
+        <div>
+            <h2 class="h6 fw-bold mb-0">Upcoming Donation Camps</h2>
+            <div class="small text-muted">Reserve a slot at a blood drive near your city</div>
+        </div>
+        <a asp-controller="Camps" asp-action="Index" class="btn btn-sm btn-outline-success rounded-pill px-3">All Camps</a>
     </div>
     <div class="card-body p-0">
         @if (!Model.UpcomingCamps.Any())
         {
-            <p class="p-3 mb-0 text-muted">No upcoming donation camps scheduled.</p>
+            <div class="p-5 text-center">
+                <h3 class="h6 fw-bold mb-1">No upcoming camps scheduled</h3>
+                <p class="text-muted small mb-0">Check back soon or browse past drives from the Camps page.</p>
+            </div>
         }
         else
         {
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                <table class="table bb-table align-middle mb-0">
+                    <thead>
                         <tr>
                             <th>Camp</th>
                             <th>City &amp; Venue</th>
                             <th>Date</th>
-                            <th>Registered</th>
-                            <th>Action</th>
+                            <th>Capacity</th>
+                            <th class="text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var camp in Model.UpcomingCamps)
                         {
+                            var campPct = camp.TargetUnits > 0
+                                ? Math.Min(100, (int)Math.Round(100.0 * camp.Registrations.Count / camp.TargetUnits))
+                                : 0;
                             <tr>
-                                <td class="fw-semibold">@camp.Title</td>
-                                <td>@camp.City &mdash; @camp.Venue</td>
-                                <td>@camp.CampDate.ToString("yyyy-MM-dd")</td>
-                                <td>@camp.Registrations.Count / @camp.TargetUnits</td>
-                                <td class="d-flex gap-2">
-                                    @if (Model.Profile is not null)
-                                    {
-                                        <form asp-controller="Camps" asp-action="RegisterDonor" method="post">
-                                            <input type="hidden" name="campId" value="@camp.CampId" />
-                                            <input type="hidden" name="selectedDonorId" value="@Model.Profile.DonorId" />
-                                            <button type="submit" class="btn btn-sm btn-success" disabled="@(!Model.IsCurrentlyEligible)">Register Me</button>
-                                        </form>
-                                    }
-                                    <a asp-controller="Camps" asp-action="Details" asp-route-id="@camp.CampId" class="btn btn-sm btn-outline-secondary">Details</a>
+                                <td class="fw-semibold text-dark">@camp.Title</td>
+                                <td>
+                                    <div class="fw-medium">@camp.City</div>
+                                    <div class="small text-muted">@camp.Venue</div>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill bg-light text-dark border fw-semibold">
+                                        @camp.CampDate.ToString("dd MMM yyyy")
+                                    </span>
+                                </td>
+                                <td style="min-width: 120px;">
+                                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                        <span>@camp.Registrations.Count / @camp.TargetUnits</span>
+                                        <span class="text-muted">@campPct%</span>
+                                    </div>
+                                    <div class="bb-progress">
+                                        <div class="bg-success h-100" style="width: @campPct%;"></div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        @if (Model.Profile is not null)
+                                        {
+                                            <form asp-controller="Camps" asp-action="RegisterDonor" method="post">
+                                                <input type="hidden" name="campId" value="@camp.CampId" />
+                                                <input type="hidden" name="selectedDonorId" value="@Model.Profile.DonorId" />
+                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold" disabled="@(!Model.IsCurrentlyEligible)">Register Me</button>
+                                            </form>
+                                        }
+                                        <a asp-controller="Camps" asp-action="Details" asp-route-id="@camp.CampId" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Details</a>
+                                    </div>
                                 </td>
                             </tr>
                         }

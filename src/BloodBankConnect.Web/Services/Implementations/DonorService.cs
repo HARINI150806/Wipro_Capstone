@@ -1,13 +1,17 @@
+using BloodBankConnect.Web.Data;
 using BloodBankConnect.Web.Models.Entities;
+using BloodBankConnect.Web.Models.Enums;
 using BloodBankConnect.Web.Repositories.Interfaces;
 using BloodBankConnect.Web.Services.Exceptions;
 using BloodBankConnect.Web.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace BloodBankConnect.Web.Services.Implementations;
 
 public class DonorService : IDonorService
 {
     private readonly IDonorRepository _donorRepository;
+    private readonly BloodBankDbContext? _dbContext;
 
     // Delegate predicate encapsulating domain eligibility logic
     private readonly Func<Donor, DateTime, bool> _eligibilityRule = (donor, asOf) =>
@@ -19,9 +23,10 @@ public class DonorService : IDonorService
                && donor.MeetsCooldownRule(asOf);
     };
 
-    public DonorService(IDonorRepository donorRepository)
+    public DonorService(IDonorRepository donorRepository, BloodBankDbContext? dbContext = null)
     {
         _donorRepository = donorRepository;
+        _dbContext = dbContext;
     }
 
     public Task<IReadOnlyList<Donor>> GetAllDonorsAsync() =>
@@ -38,10 +43,24 @@ public class DonorService : IDonorService
         }
 
         var existing = await _donorRepository.GetByEmailAsync(email.Trim());
-        return existing is null || (excludeDonorId.HasValue && existing.DonorId == excludeDonorId.Value);
+        if (existing is not null && (!excludeDonorId.HasValue || existing.DonorId != excludeDonorId.Value))
+        {
+            return false;
+        }
+
+        if (_dbContext is not null)
+        {
+            var normalized = email.Trim().ToLower();
+            if (await _dbContext.UserAccounts.AnyAsync(u => u.Email.ToLower() == normalized))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    public async Task<Donor> RegisterDonorAsync(Donor donor)
+    public async Task<Donor> RegisterDonorAsync(Donor donor, string? password = null)
     {
         var age = donor.CalculateAge(DateTime.Today);
         if (age < Donor.MinimumAge || age > Donor.MaximumAge)
@@ -56,7 +75,7 @@ public class DonorService : IDonorService
 
         if (!await IsEmailAvailableAsync(donor.Email))
         {
-            throw new DuplicateEntityException($"A donor with email '{donor.Email}' already exists.");
+            throw new DuplicateEntityException($"A donor or account with email '{donor.Email}' already exists.");
         }
 
         // Automatically enforce 90-day cooldown if donor donated recently
@@ -67,6 +86,20 @@ public class DonorService : IDonorService
 
         donor.Email = donor.Email.Trim();
         donor.City = donor.City.Trim();
+
+        if (_dbContext is not null && !string.IsNullOrWhiteSpace(password))
+        {
+            var account = new UserAccount
+            {
+                Email = donor.Email,
+                FullName = donor.FullName.Trim(),
+                Role = UserRole.Donor
+            };
+            account.PasswordHash = DbInitializer.HashPassword(account, password);
+            _dbContext.UserAccounts.Add(account);
+            await _dbContext.SaveChangesAsync();
+            donor.UserAccountId = account.UserAccountId;
+        }
 
         await _donorRepository.AddAsync(donor);
         await _donorRepository.SaveChangesAsync();

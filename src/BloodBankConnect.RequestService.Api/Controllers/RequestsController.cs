@@ -19,6 +19,21 @@ public class RequestsController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<HospitalDto>>> GetHospitals() =>
         Ok(await _requestService.GetHospitalsAsync());
 
+    [HttpPost("hospitals")]
+    [AllowAnonymous]
+    public async Task<ActionResult<HospitalDto>> RegisterHospital([FromBody] RegisterHospitalDto dto)
+    {
+        try
+        {
+            var created = await _requestService.RegisterHospitalAsync(dto);
+            return Created(string.Empty, created);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = OutputEncodingHelper.EncodeForHtml(ex.Message) });
+        }
+    }
+
     [HttpGet]
     [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<BloodRequestDto>>> GetAll() =>

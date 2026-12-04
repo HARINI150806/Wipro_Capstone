@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using BloodBankConnect.Web.Models.Entities;
 using BloodBankConnect.Web.Models.Enums;
+using BloodBankConnect.Web.Services.Exceptions;
 using BloodBankConnect.Web.Services.Interfaces;
 using BloodBankConnect.Web.ViewModels;
 using Microsoft.AspNetCore.Authentication;
@@ -95,6 +97,45 @@ public class AccountController : Controller
         HttpContext.Session.Clear();
         TempData["SuccessMessage"] = "You have been signed out.";
         return RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet]
+    public IActionResult RegisterHospital() => View(new RegisterHospitalViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegisterHospital(RegisterHospitalViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            var hospital = new Hospital
+            {
+                Name = model.Name.Trim(),
+                LicenseNumber = model.LicenseNumber.Trim(),
+                City = model.City.Trim(),
+                Address = model.Address.Trim(),
+                ContactPhone = model.ContactPhone.Trim()
+            };
+
+            await _authService.RegisterHospitalAsync(hospital, model.Email, model.Password);
+            TempData["SuccessMessage"] = $"Hospital '{hospital.Name}' registered successfully. You can now sign in.";
+            return RedirectToAction(nameof(Login));
+        }
+        catch (DuplicateEntityException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(model);
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, $"Hospital registration failed: {ex.Message}");
+            return View(model);
+        }
     }
 
     [HttpGet]

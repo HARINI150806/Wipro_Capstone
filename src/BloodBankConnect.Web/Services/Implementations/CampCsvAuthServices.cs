@@ -210,4 +210,34 @@ public class AuthService : IAuthService
             .Include(u => u.Donor)
             .Include(u => u.Hospital)
             .FirstOrDefaultAsync(u => u.UserAccountId == userAccountId);
+
+    public async Task RegisterHospitalAsync(Hospital hospital, string email, string password)
+    {
+        var normalizedEmail = email.Trim().ToLower();
+        if (await _context.UserAccounts.AnyAsync(u => u.Email.ToLower() == normalizedEmail))
+        {
+            throw new DuplicateEntityException($"An account with email '{email}' already exists.");
+        }
+
+        var license = hospital.LicenseNumber.Trim().ToUpperInvariant();
+        if (await _context.Hospitals.AnyAsync(h => h.LicenseNumber.ToUpper() == license))
+        {
+            throw new DuplicateEntityException($"A hospital with license number '{license}' already exists.");
+        }
+
+        var account = new UserAccount
+        {
+            Email = email.Trim(),
+            FullName = hospital.Name.Trim(),
+            Role = UserRole.Hospital
+        };
+        account.PasswordHash = DbInitializer.HashPassword(account, password);
+        _context.UserAccounts.Add(account);
+        await _context.SaveChangesAsync();
+
+        hospital.LicenseNumber = license;
+        hospital.UserAccountId = account.UserAccountId;
+        _context.Hospitals.Add(hospital);
+        await _context.SaveChangesAsync();
+    }
 }

@@ -28,16 +28,10 @@
 
                     <button type="submit" class="btn btn-danger w-100">Sign In</button>
                 </form>
-
                 <hr />
-                <div class="small text-muted">
-                    <strong>Seeded Role Emails:</strong>
-                    <ul class="mb-0 mt-1">
-                        <li>Admin: <code>admin@bloodbankconnect.local</code></li>
-                        <li>Hospital: <code>citygeneral@bloodbankconnect.local</code></li>
-                        <li>Donor: <code>aarav.sharma@bloodbankconnect.local</code></li>
-                    </ul>
-                    <div class="mt-1">Passwords are configured locally via <code>dotnet user-secrets</code> or <code>SeedUsers</code> environment variables.</div>
+                <div class="d-flex justify-content-between small">
+                    <a asp-controller="Donors" asp-action="Register" class="text-success fw-semibold">New Donor? Sign Up</a>
+                    <a asp-controller="Account" asp-action="RegisterHospital" class="text-primary fw-semibold">New Hospital? Register</a>
                 </div>
             </div>
         </div>

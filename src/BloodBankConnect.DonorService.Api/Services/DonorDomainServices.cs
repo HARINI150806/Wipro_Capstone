@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using BloodBankConnect.Contracts.Dtos;
+using BloodBankConnect.Contracts.Enums;
 using BloodBankConnect.Contracts.Security;
 using BloodBankConnect.DonorService.Api.Data;
 using BloodBankConnect.DonorService.Api.Models;
@@ -40,13 +41,30 @@ public class DonorDomainService : IDonorDomainService
     }
 
     public async Task<bool> IsEmailAvailableAsync(string email) =>
-        !await _db.Donors.AnyAsync(d => d.Email.ToLower() == email.Trim().ToLower());
+        !await _db.Donors.AnyAsync(d => d.Email.ToLower() == email.Trim().ToLower())
+        && !await _db.UserAccounts.AnyAsync(u => u.Email.ToLower() == email.Trim().ToLower());
 
     public async Task<DonorDto> RegisterAsync(RegisterDonorDto dto)
     {
         if (!await IsEmailAvailableAsync(dto.Email))
         {
-            throw new InvalidOperationException($"A donor with email '{dto.Email}' already exists.");
+            throw new InvalidOperationException($"An account or donor with email '{dto.Email}' already exists.");
+        }
+
+        int? userAccountId = null;
+        if (!string.IsNullOrWhiteSpace(dto.Password))
+        {
+            var hasher = new PasswordHasher<UserAccountEntity>();
+            var userAccount = new UserAccountEntity
+            {
+                Email = dto.Email.Trim(),
+                FullName = dto.FullName.Trim(),
+                Role = UserRole.Donor
+            };
+            userAccount.PasswordHash = hasher.HashPassword(userAccount, dto.Password);
+            _db.UserAccounts.Add(userAccount);
+            await _db.SaveChangesAsync();
+            userAccountId = userAccount.UserAccountId;
         }
 
         var entity = new DonorEntity
@@ -59,7 +77,8 @@ public class DonorDomainService : IDonorDomainService
             City = dto.City.Trim(),
             BloodGroupId = dto.BloodGroupId,
             BloodGroupCode = DonorDbSeeder.GetBloodGroupCode(dto.BloodGroupId),
-            IsEligible = dto.IsEligible
+            IsEligible = dto.IsEligible,
+            UserAccountId = userAccountId
         };
 
         if (!entity.MeetsCooldownRule(DateTime.Today))
@@ -132,6 +151,7 @@ public class DonorDomainService : IDonorDomainService
 public interface IJwtTokenService
 {
     Task<LoginResponseDto?> AuthenticateAsync(LoginRequestDto request);
+    Task RegisterHospitalAccountAsync(RegisterHospitalAccountDto dto);
 }
 
 public class JwtTokenService : IJwtTokenService
@@ -143,6 +163,28 @@ public class JwtTokenService : IJwtTokenService
     {
         _db = db;
         _configuration = configuration;
+    }
+
+    public async Task RegisterHospitalAccountAsync(RegisterHospitalAccountDto dto)
+    {
+        var normalized = dto.Email.Trim().ToLower();
+        if (await _db.UserAccounts.AnyAsync(u => u.Email.ToLower() == normalized))
+        {
+            throw new InvalidOperationException($"An account with email '{dto.Email}' already exists.");
+        }
+
+        var hasher = new PasswordHasher<UserAccountEntity>();
+        var account = new UserAccountEntity
+        {
+            Email = dto.Email.Trim(),
+            FullName = dto.FullName.Trim(),
+            Role = UserRole.Hospital,
+            LinkedHospitalId = dto.HospitalId
+        };
+        account.PasswordHash = hasher.HashPassword(account, dto.Password);
+
+        _db.UserAccounts.Add(account);
+        await _db.SaveChangesAsync();
     }
 
     public async Task<LoginResponseDto?> AuthenticateAsync(LoginRequestDto request)
